@@ -282,6 +282,15 @@ jobs:
       - name: Run promotion browser acceptance
         run: npm run test:e2e:promotion
 
+      - name: Upload browser test evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-database-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - name: Stop local Supabase
         if: always()
         run: npm run db:stop -- --no-backup
