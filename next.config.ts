@@ -4,6 +4,7 @@ import {
   assertNoPrivilegedPublicEnvironmentVariables,
   parsePublicEnvironment,
 } from "./src/lib/env/schema";
+import { SECURITY_HEADERS } from "./src/lib/http/security-headers";
 
 const isProductionBuild = process.env.NODE_ENV === "production";
 
@@ -18,6 +19,10 @@ if (isProductionBuild) {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+  },
   // Next 16.5 renders a role="status" dev indicator that collides with the
   // application's own status regions in browser tests. Dev-only; no effect
   // on production builds.
