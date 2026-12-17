@@ -195,6 +195,21 @@ update public.teaching_assignments
 set starts_on = current_date - 60
 where id = 'a6200000-0000-4000-8000-000000000004';
 
+-- School B uses the same date-relative windows so its assigned roster stays
+-- visible after the original fixed 2026-12-05 term end.
+update public.academic_years
+set ends_on = current_date + 80
+where id = 'a5000000-0000-4000-8000-000000000099';
+
+update public.terms
+set starts_on = current_date - 30,
+    ends_on = current_date + 30
+where id = 'a5100000-0000-4000-8000-000000000099';
+
+update public.teaching_assignments
+set starts_on = current_date - 30
+where id = 'a6200000-0000-4000-8000-000000000099';
+
 insert into public.assessment_schemes (
   id, term_id, grade_level_id, subject_id, name, status, effective_from
 )
