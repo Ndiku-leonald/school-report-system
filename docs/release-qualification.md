@@ -64,10 +64,10 @@ already created the record.
 
 | Item              | Expected           | Observed                                   |
 | ----------------- | ------------------ | ------------------------------------------ |
-| Migration count   | 40                 | 40                                         |
+| Migration count   | 41                 | 41 (41 pending in production)              |
 | Migration 39 blob | `757b6650…3339`    | `757b6650d0bea38b388480cda19c5d789fc23339` |
 | Migration 40 blob | `4be48719…f807558` | `4be48719d4d0ee0316dca80ff99bcce64f807558` |
-| Migration 41      | Absent             | Absent                                     |
+| Migration 41      | Owner-approved fix | `20261217000000_41_…execute_privilege.sql` |
 
 No schema change was needed by 18I–18K.
 
@@ -96,8 +96,10 @@ code cannot satisfy these; each needs the owner's own action or approval.
   Verified harmless: an anonymous call raises `PROMOTION_FORBIDDEN` from
   `internal.require_promotion_reader()`, so no data is returned. Fix is a
   one-statement Migration 41 (`revoke all ... from public, anon; grant execute
-... to authenticated`) plus a pgTAP check. **Requires owner approval** before
-  Migration 41 is created.
+... to authenticated`) plus a pgTAP check. Owner approved on 2026-12-17; implemented as Migration 41 with
+  `supabase/tests/database/function_execute_privileges.test.sql`, which also
+  guards the whole public schema against anon/PUBLIC execute. Applied to
+  production with the next `supabase db push`.
 - Advisor warnings for 152 `authenticated`-executable SECURITY DEFINER
   functions are by design (RPC architecture with in-function authorization).
   INFO-level unindexed foreign keys (85) and unused indexes (82) are
