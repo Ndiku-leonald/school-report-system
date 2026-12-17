@@ -11,13 +11,10 @@ if (isProductionBuild) {
   assertNoPrivilegedPublicEnvironmentVariables(process.env);
 }
 
-const publicEnvironment = isProductionBuild
-  ? parsePublicEnvironment(process.env, { mode: "production" })
-  : undefined;
-const supabaseUrl =
-  publicEnvironment?.NEXT_PUBLIC_SUPABASE_URL ??
-  process.env.NEXT_PUBLIC_SUPABASE_URL;
-const storageOrigin = supabaseUrl ? new URL(supabaseUrl) : null;
+if (isProductionBuild) {
+  // Fail the production build on missing or unsafe public configuration.
+  parsePublicEnvironment(process.env, { mode: "production" });
+}
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -38,19 +35,9 @@ const nextConfig: NextConfig = {
       bodySizeLimit: "6mb",
     },
   },
-  images: storageOrigin
-    ? {
-        remotePatterns: [
-          {
-            protocol: storageOrigin.protocol.replace(":", "") as
-              "http" | "https",
-            hostname: storageOrigin.hostname,
-            port: storageOrigin.port,
-            pathname: "/storage/v1/object/sign/**",
-          },
-        ],
-      }
-    : undefined,
+  // No remote image patterns: private Storage objects (student photos) must
+  // never pass through the public, cached /_next/image optimizer, which would
+  // outlive their short-lived signed URLs. Such images render `unoptimized`.
 };
 
 export default nextConfig;

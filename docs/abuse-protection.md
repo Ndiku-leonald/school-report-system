@@ -83,7 +83,7 @@ Sources: [Vercel Firewall](https://vercel.com/docs/vercel-firewall), [Vercel WAF
 
 Report generation, report regeneration, result calculation, publication, bulk export and promotion/progression are all staff-only and require the relevant permission. Existing workflows use transactions, deterministic artifact paths, versioning, cleanup/recovery and concurrency/idempotency protections where applicable. Rate limiting is not being used to compensate for missing authorization or transaction safety.
 
-Student-photo uploads require authorized staff, scoped storage operations, JPEG/PNG/WebP validation, a 5 MB bound, content/signature checks, random object paths and no overwrite. Report artifacts are private, have a 10 MB bound, use PDF validation and checksum verification, and do not expose public object URLs. Final bucket and malware/untrusted-content hardening remains Stage 18J.
+Student-photo uploads require authorized staff, scoped storage operations, JPEG/PNG/WebP validation, a 5 MB bound, content/signature checks, random object paths and no overwrite. Report artifacts are private, have a 10 MB bound, use PDF validation and checksum verification, and do not expose public object URLs. Storage hardening is recorded in `docs/storage-production.md` (Stage 18J).
 
 The report-artifact mutation route now rejects a declared body larger than 2,048 bytes before JSON parsing. Existing schemas also bound text fields, mark batches and bulk arrays. This is an application bound in addition to upstream platform limits.
 

@@ -234,7 +234,7 @@ contact data and other sensitive internal fields. Artifact download rechecks
 the report scope, reads private Storage through the server-only admin boundary,
 verifies the PDF signature, registered byte size, and SHA-256 checksum, records
 the access event, and returns `private, no-store` without a permanent public or
-signed URL. Final bucket/upload policy remains Stage 18J.
+signed URL. Bucket and upload policy: `docs/storage-production.md`.
 
 ## SMTP status
 
@@ -347,6 +347,12 @@ One dependency-free code fix was justified:
 
 No authentication redesign was made.
 
+Follow-up (PR #17, after review): parent logout also accepts an `Origin`
+equal to the origin the request was addressed to, so Vercel preview and
+`www`/apex aliases can log out; the redirect stays on that origin. A
+cross-site page cannot make its `Origin` match the target host, so CSRF
+protection is unchanged, and `Origin: null` is rejected.
+
 ## Production activation checklist
 
 Before real launch:
@@ -358,7 +364,7 @@ Before real launch:
 5. Decide whether to activate staff/recovery CAPTCHA.
 6. Revisit privileged-staff MFA policy.
 7. Verify the final Vercel proxy/header topology.
-8. Complete Stage 18J Storage hardening.
+8. Complete the Stage 18J activation checklist in `docs/storage-production.md`.
 9. Run synthetic post-deploy invitation, recovery, logout, parent, report, and
    artifact checks without real student data.
 

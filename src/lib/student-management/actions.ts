@@ -7,6 +7,8 @@ import { requirePermission } from "@/lib/authorization/guards";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import type { Database, Json } from "@/types/database.generated";
 
+import { sanitizeStudentPhoto, type StudentPhotoType } from "./photo-sanitize";
+
 import {
   admissionSchema,
   classMoveSchema,
@@ -487,6 +489,18 @@ export async function uploadStudentPhoto(
   const bytes = new Uint8Array(await file.slice(0, 16).arrayBuffer());
   if (!validImageSignature(bytes, file.type))
     return failed("The file contents do not match a supported image type.");
+  // Re-encode so camera metadata (GPS location, device, capture time) is never
+  // stored with a child's photo, and only a decodable image is uploaded.
+  const sanitized = await sanitizeStudentPhoto(
+    new Uint8Array(await file.arrayBuffer()),
+    file.type as StudentPhotoType,
+  );
+  if (!sanitized.ok)
+    return failed(
+      sanitized.reason === "too_large"
+        ? "Use a JPEG, PNG, or WebP image no larger than 5 MB."
+        : "The file contents do not match a supported image type.",
+    );
   const extension =
     file.type === "image/jpeg" ? "jpg" : file.type.split("/")[1];
   const path = `${context.activeSchoolId}/${studentId}/${randomUUID()}.${extension}`;
@@ -499,7 +513,10 @@ export async function uploadStudentPhoto(
   const previousPath = existing.data[0].photo_storage_path;
   const upload = await supabase.storage
     .from("student-photos")
-    .upload(path, file, { contentType: file.type, upsert: false });
+    .upload(path, sanitized.bytes, {
+      contentType: sanitized.contentType,
+      upsert: false,
+    });
   if (upload.error)
     return failed("The private photo upload failed. Try again.");
   const linked = await supabase.rpc("set_student_photo_path", {
