@@ -90,6 +90,9 @@ export default async function StudentDetailPage({
                     alt={`Private profile photo for ${student.first_name} ${student.last_name}`}
                     fill
                     sizes="96px"
+                    // Load the 120-second signed URL directly; never via the
+                    // shared, cached /_next/image optimizer.
+                    unoptimized
                     className="object-cover"
                   />
                 ) : (
