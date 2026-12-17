@@ -127,19 +127,31 @@ export async function getSchoolOverview(
         status: current.status,
         yearName: currentYear.name,
       };
-      const [
-        { data: sheets, error: sheetsError },
-        { data: reportRows, error: reportsError },
-      ] = await Promise.all([
-        admin
-          .from("mark_sheets")
-          .select("id, workflow_status, supersedes_mark_sheet_id")
-          .eq("term_id", current.id),
-        admin.from("reports").select("status").eq("term_id", current.id),
-      ]);
-      if (sheetsError || reportsError) {
-        throw new Error("Overview totals could not be loaded.");
-      }
+      const [{ data: sheets, error: sheetsError }, published, inProgress] =
+        await Promise.all([
+          admin
+            .from("mark_sheets")
+            .select("id, workflow_status, supersedes_mark_sheet_id")
+            .eq("term_id", current.id)
+            .limit(5000),
+          count(
+            admin
+              .from("reports")
+              .select("id", { count: "exact", head: true })
+              .eq("term_id", current.id)
+              .eq("status", "PUBLISHED"),
+          ),
+          count(
+            admin
+              .from("reports")
+              .select("id", { count: "exact", head: true })
+              .eq("term_id", current.id)
+              .in("status", ["DRAFT", "GENERATING", "GENERATED", "REVIEWED"]),
+          ),
+        ]);
+      if (sheetsError) throw new Error("Overview totals could not be loaded.");
+      reports.published = published;
+      reports.inProgress = inProgress;
       const superseded = new Set(
         sheets.flatMap((sheet) =>
           sheet.supersedes_mark_sheet_id
@@ -149,12 +161,6 @@ export async function getSchoolOverview(
       );
       for (const sheet of sheets) {
         if (!superseded.has(sheet.id)) markSheets[sheet.workflow_status] += 1;
-      }
-      for (const row of reportRows) {
-        if (row.status === "PUBLISHED") reports.published += 1;
-        else if (!["WITHDRAWN", "FAILED", "SUPERSEDED"].includes(row.status)) {
-          reports.inProgress += 1;
-        }
       }
     }
   }
