@@ -113,7 +113,6 @@ const quickActions: QuickAction[] = [
 export default async function DashboardPage() {
   const context = await requirePermission("DASHBOARD_VIEW");
   const overview = await getSchoolOverview(context.activeSchoolId);
-  const school = context.staff.activeMembership.school;
 
   const totalSheets = MARK_SHEET_STAGES.reduce(
     (sum, stage) => sum + overview.markSheets[stage],
@@ -169,7 +168,7 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow={school.name}
+        eyebrow="School overview"
         title="Administration overview"
         description="Live totals for the school and the current term's progress from marks to report cards."
       />

@@ -51,7 +51,9 @@ export function Topbar({
     <header className="glass sticky top-0 z-10 flex min-h-18 items-center justify-between gap-4 border-x-0 border-t-0 px-4 py-3 sm:px-6 lg:px-8">
       <div className="min-w-0">
         <p className="text-muted-foreground truncate text-xs font-semibold tracking-wide uppercase">
-          {schoolName} · {section}
+          <span>{schoolName}</span>
+          <span aria-hidden="true"> · </span>
+          <span>{section}</span>
         </p>
         <p className="text-brand-navy truncate text-base font-extrabold tracking-tight">
           {greeting()}, {firstName}
