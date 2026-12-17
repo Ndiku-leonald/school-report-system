@@ -279,6 +279,10 @@ an explicit launch gate:
 SECURE OFF-SITE BACKUP DESTINATION REQUIRED BEFORE PRODUCTION DATA IS CREATED
 ```
 
+Decision (2026-12-17): Cloudflare R2, with AES-256-GCM encryption on the
+operator's machine before upload. Implementation and setup:
+`docs/backup-r2.md`.
+
 Do not invent or commit encryption keys. Do not hardcode backup passwords.
 
 ## 8. RPO and RTO policy proposals

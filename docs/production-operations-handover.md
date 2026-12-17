@@ -54,15 +54,15 @@ owner has cleared gates G1–G8:
 
 ## Routine operations
 
-| Task                                               | Frequency                              | Reference                                |
-| -------------------------------------------------- | -------------------------------------- | ---------------------------------------- |
-| Check Vercel runtime errors and Supabase logs      | Weekly, and during report season daily | `docs/monitoring-operations.md` §14–19   |
-| Database backup and Storage byte backup            | Weekly (daily in report season)        | `docs/disaster-recovery.md` §4–6         |
-| Orphan photo reconciliation                        | Monthly                                | `docs/storage-production.md`             |
-| Review Supabase/Vercel free-plan usage             | Monthly                                | `docs/monitoring-operations.md` §18, §20 |
-| Dependency audit (`npm audit`) and Next.js updates | Monthly, via PR                        | Hosted Quality                           |
-| Staff account review (leavers, roles)              | Each term                              | `docs/staff-provisioning.md`             |
-| Restore drill on a non-production project          | Each term                              | `docs/disaster-recovery.md` §12          |
+| Task                                                                      | Frequency                              | Reference                                |
+| ------------------------------------------------------------------------- | -------------------------------------- | ---------------------------------------- |
+| Check Vercel runtime errors and Supabase logs                             | Weekly, and during report season daily | `docs/monitoring-operations.md` §14–19   |
+| Encrypted database and Storage backup to R2 (`npm run backup:production`) | Daily in term, weekly in holidays      | `docs/backup-r2.md`                      |
+| Orphan photo reconciliation                                               | Monthly                                | `docs/storage-production.md`             |
+| Review Supabase/Vercel free-plan usage                                    | Monthly                                | `docs/monitoring-operations.md` §18, §20 |
+| Dependency audit (`npm audit`) and Next.js updates                        | Monthly, via PR                        | Hosted Quality                           |
+| Staff account review (leavers, roles)                                     | Each term                              | `docs/staff-provisioning.md`             |
+| Restore drill on a non-production project                                 | Each term                              | `docs/disaster-recovery.md` §12          |
 
 Supabase Free pauses projects after a period of inactivity. Before each term,
 confirm the project is active.
