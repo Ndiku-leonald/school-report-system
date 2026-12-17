@@ -128,10 +128,9 @@ export default async function DashboardPage() {
     1,
     ...MARK_SHEET_STAGES.map((stage) => overview.markSheets[stage]),
   );
-  const reportTotal = overview.reports.published + overview.reports.inProgress;
-  const reportProgress = reportTotal
-    ? overview.reports.published / reportTotal
-    : 0;
+  const reports = overview.reports ?? { published: 0, inProgress: 0 };
+  const reportTotal = reports.published + reports.inProgress;
+  const reportProgress = reportTotal ? reports.published / reportTotal : 0;
   const ringLength = 2 * Math.PI * 42;
 
   const stats = [
@@ -200,7 +199,7 @@ export default async function DashboardPage() {
             </p>
             <p className="mt-2 max-w-md text-sm leading-6 text-white/75">
               {overview.term
-                ? `${finishedSheets} of ${totalSheets} mark sheets approved, ${overview.reports.published} report cards published.`
+                ? `${finishedSheets} of ${totalSheets} mark sheets approved, ${reports.published} report cards published.`
                 : "Create an academic year and term under Academic setup to start collecting marks."}
             </p>
           </div>
@@ -255,7 +254,7 @@ export default async function DashboardPage() {
                 />
               </div>
               <p className="mt-5 text-3xl font-extrabold tracking-tight">
-                <CountUp value={stat.value} />
+                {stat.value === null ? "—" : <CountUp value={stat.value} />}
               </p>
               <p
                 className={cn(
@@ -373,7 +372,7 @@ export default async function DashboardPage() {
                   Published
                 </dt>
                 <dd className="text-brand-navy text-2xl font-extrabold">
-                  <CountUp value={overview.reports.published} />
+                  <CountUp value={reports.published} />
                 </dd>
               </div>
               <div>
@@ -381,7 +380,7 @@ export default async function DashboardPage() {
                   In progress
                 </dt>
                 <dd className="text-brand-navy text-2xl font-extrabold">
-                  <CountUp value={overview.reports.inProgress} />
+                  <CountUp value={reports.inProgress} />
                 </dd>
               </div>
             </dl>
