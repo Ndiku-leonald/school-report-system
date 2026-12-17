@@ -14,7 +14,7 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex min-h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Link
             href="/"
-            aria-label={`${SCHOOL_NAME} home`}
+            aria-label={SCHOOL_NAME}
             className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-white/50"
           >
             <SchoolWordmark tone="light" />

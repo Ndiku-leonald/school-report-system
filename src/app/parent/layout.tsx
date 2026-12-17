@@ -13,7 +13,7 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
         <div className="mx-auto flex min-h-18 max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <Link
             href="/"
-            aria-label={`${SCHOOL_NAME} home`}
+            aria-label={SCHOOL_NAME}
             className="rounded-xl outline-none focus-visible:ring-3 focus-visible:ring-white/50"
           >
             <SchoolWordmark tone="light" subtitle="Parent report access" />
