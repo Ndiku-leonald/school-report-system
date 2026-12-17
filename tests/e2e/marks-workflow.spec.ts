@@ -391,8 +391,11 @@ test.describe.serial("marks workflow", () => {
   test("5. Stage 11 calculations remain absent", async ({ page }) => {
     await login(page, "teacher");
     await openTeacherSheet(page, sheetId);
+    await page.waitForURL(`**/teacher/marks/${sheetId}`);
+    const content = page.getByRole("main");
+    await expect(content.getByText("0 / 1")).toBeVisible();
     await expect(
-      page.getByText(/weighted total|average|grade|position|ranking/i),
+      content.getByText(/weighted total|average|grade|position|ranking/i),
     ).toHaveCount(0);
   });
 
