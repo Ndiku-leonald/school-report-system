@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const enabled = process.env.STUDENT_E2E === "1";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -134,7 +135,7 @@ test.describe.serial("student management", () => {
       ],
     );
     await database.query(
-      `insert into public.academic_years (id,school_id,name,starts_on,ends_on,status) values ($1,$2,'2026 Browser','2026-01-01','2026-12-31','ACTIVE'),($3,$2,'2027 Browser','2027-01-01','2027-12-31','DRAFT'),($4,$5,'2026 Other Browser','2026-01-01','2026-12-31','ACTIVE')`,
+      `insert into public.academic_years (id,school_id,name,starts_on,ends_on,status) values ($1,$2,'2026 Browser','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE'),($3,$2,'2027 Browser','${fixtureDate("2027-01-01")}','${fixtureDate("2027-12-31")}','DRAFT'),($4,$5,'2026 Other Browser','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE')`,
       [yearId, schoolId, laterYearId, otherYearId, otherSchoolId],
     );
     await database.query(
@@ -157,7 +158,7 @@ test.describe.serial("student management", () => {
       ],
     );
     await database.query(
-      `insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Browser Year',1,'2026-01-01','2026-12-31','OPEN')`,
+      `insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Browser Year',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','OPEN')`,
       [termId, yearId],
     );
     await database.query(
@@ -189,45 +190,45 @@ test.describe.serial("student management", () => {
       [otherMembershipId],
     );
     await database.query(
-      `insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,'2026-01-01',true)`,
+      `insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,'${fixtureDate("2026-01-01")}',true)`,
       [termId, classId, identities.get("class")!.membershipId],
     );
     await database.query(
-      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,$4,'2026-01-01',true)`,
+      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,$4,'${fixtureDate("2026-01-01")}',true)`,
       [termId, classId, subjectId, identities.get("subject")!.membershipId],
     );
     const assigned = await database.query<{ id: string }>(
-      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Assigned','Browser Learner','2026-02-01') returning id`,
+      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Assigned','Browser Learner','${fixtureDate("2026-02-01")}') returning id`,
       [schoolId, `ASSIGNED-E2E-${nonce}`],
     );
     assignedStudentId = assigned.rows[0]!.id;
     await database.query(
-      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'11','ACTIVE','2026-02-01')`,
+      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'11','ACTIVE','${fixtureDate("2026-02-01")}')`,
       [assignedStudentId, yearId, classId],
     );
     const unassigned = await database.query<{ id: string }>(
-      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Unassigned','Browser Learner','2026-02-01') returning id`,
+      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Unassigned','Browser Learner','${fixtureDate("2026-02-01")}') returning id`,
       [schoolId, `UNASSIGNED-E2E-${nonce}`],
     );
     unassignedStudentId = unassigned.rows[0]!.id;
     await database.query(
-      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'12','ACTIVE','2026-02-01')`,
+      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'12','ACTIVE','${fixtureDate("2026-02-01")}')`,
       [unassignedStudentId, yearId, secondClassId],
     );
     const full = await database.query<{ id: string }>(
-      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Full','Browser Learner','2026-02-01') returning id`,
+      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Full','Browser Learner','${fixtureDate("2026-02-01")}') returning id`,
       [schoolId, `FULL-E2E-${nonce}`],
     );
     await database.query(
-      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'1','ACTIVE','2026-02-01')`,
+      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'1','ACTIVE','${fixtureDate("2026-02-01")}')`,
       [full.rows[0]!.id, yearId, fullClassId],
     );
     const other = await database.query<{ id: string }>(
-      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Other','School Learner','2026-02-01') returning id`,
+      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Other','School Learner','${fixtureDate("2026-02-01")}') returning id`,
       [otherSchoolId, `OTHER-E2E-${nonce}`],
     );
     await database.query(
-      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'1','ACTIVE','2026-02-01')`,
+      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'1','ACTIVE','${fixtureDate("2026-02-01")}')`,
       [other.rows[0]!.id, otherYearId, otherClassId],
     );
   });
@@ -254,7 +255,7 @@ test.describe.serial("student management", () => {
       .getByLabel("Last name", { exact: true })
       .first()
       .fill("Lovelace");
-    await page.getByLabel("Date of birth").fill("2018-01-01");
+    await page.getByLabel("Date of birth").fill(fixtureDate("2018-01-01"));
     await page.getByLabel("Academic year").selectOption(yearId);
     await page.getByLabel("Class", { exact: true }).selectOption(classId);
     await page.getByLabel("Class number").fill("22");
@@ -365,7 +366,9 @@ test.describe.serial("student management", () => {
     await login(page, "registrar");
     await page.goto(`/dashboard/students/${studentId}/enrollment`);
     await page.getByLabel("New status").selectOption("COMPLETED");
-    await page.getByLabel("Exit date for terminal status").fill("2026-12-31");
+    await page
+      .getByLabel("Exit date for terminal status")
+      .fill(fixtureDate("2026-12-31"));
     await page
       .getByLabel("Reason for terminal status")
       .fill("Academic year completed");
@@ -389,7 +392,7 @@ test.describe.serial("student management", () => {
     });
     await page.getByLabel("Academic year").selectOption(laterYearId);
     await page.getByLabel("Class", { exact: true }).selectOption(laterClassId);
-    await page.getByLabel("Enrolled on").fill("2027-01-05");
+    await page.getByLabel("Enrolled on").fill(fixtureDate("2027-01-05"));
     await page.getByRole("button", { name: "Create enrolment" }).click();
     await expect(page.getByRole("status")).toContainText("Enrolment created");
     await page.goto(`/dashboard/students/${studentId}`);

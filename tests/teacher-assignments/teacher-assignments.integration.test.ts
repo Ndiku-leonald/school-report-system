@@ -4,6 +4,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -144,7 +145,7 @@ function teachingArgs(
     target_class_section_id: ids.class,
     target_subject_id: ids.subject,
     target_staff_membership_id: membershipId,
-    assignment_starts_on: "2026-01-01",
+    assignment_starts_on: fixtureDate("2026-01-01"),
     assignment_ends_on: noDate,
     ...overrides,
   };
@@ -167,11 +168,11 @@ describe.sequential("teacher assignment management", () => {
       ],
     );
     await database.query(
-      "insert into public.academic_years (id,school_id,name,starts_on,ends_on,status) values ($1,$2,'2026','2026-01-01','2026-12-31','ACTIVE'),($3,$4,'2026 Other','2026-01-01','2026-12-31','ACTIVE')",
+      `insert into public.academic_years (id,school_id,name,starts_on,ends_on,status) values ($1,$2,'2026','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE'),($3,$4,'2026 Other','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE')`,
       [ids.year, ids.school, ids.otherYear, ids.otherSchool],
     );
     await database.query(
-      "insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Full Year',1,'2026-01-01','2026-12-31','OPEN'),($3,$4,'Other Full Year',1,'2026-01-01','2026-12-31','OPEN')",
+      `insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Full Year',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','OPEN'),($3,$4,'Other Full Year',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','OPEN')`,
       [ids.term, ids.year, ids.otherTerm, ids.otherYear],
     );
     await database.query(
@@ -212,11 +213,11 @@ describe.sequential("teacher assignment management", () => {
       ],
     );
     await database.query(
-      "insert into public.students (id,school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,$3,'Assigned','Learner','2026-01-05')",
+      `insert into public.students (id,school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,$3,'Assigned','Learner','${fixtureDate("2026-01-05")}')`,
       [ids.student, ids.school, `ASSIGN-STUDENT-${nonce}`],
     );
     await database.query(
-      "insert into public.enrollments (id,student_id,academic_year_id,class_section_id,status,enrolled_on) values ($1,$2,$3,$4,'ACTIVE','2026-01-05')",
+      `insert into public.enrollments (id,student_id,academic_year_id,class_section_id,status,enrolled_on) values ($1,$2,$3,$4,'ACTIVE','${fixtureDate("2026-01-05")}')`,
       [ids.enrollment, ids.student, ids.year, ids.class],
     );
     await addPerson("registrar", "ACADEMIC_REGISTRAR");
@@ -238,11 +239,11 @@ describe.sequential("teacher assignment management", () => {
       "SUBJECT_TEACHER",
     );
     await database.query(
-      "insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on) values ($1,$2,$3,$4,'2026-01-01')",
+      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on) values ($1,$2,$3,$4,'${fixtureDate("2026-01-01")}')`,
       [ids.otherTerm, ids.otherClass, ids.otherSubject, multiOther],
     );
     const mismatchedRole = await database.query(
-      "insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on) values ($1,$2,$3,$4,'2026-01-01') returning id",
+      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on) values ($1,$2,$3,$4,'${fixtureDate("2026-01-01")}') returning id`,
       [
         ids.term,
         ids.secondClass,
@@ -272,7 +273,7 @@ describe.sequential("teacher assignment management", () => {
       target_class_section_id: ids.class,
       target_staff_membership_id: people.get("class")!.memberships[0]!,
       assignment_is_primary: true,
-      assignment_starts_on: "2026-01-01",
+      assignment_starts_on: fixtureDate("2026-01-01"),
       assignment_ends_on: noDate,
     });
     expect(response.error).toBeNull();
@@ -469,7 +470,7 @@ describe.sequential("teacher assignment management", () => {
 
   it("concurrent primary replacements leave one valid primary", async () => {
     await database.query(
-      "insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,is_primary,starts_on) values ($1,$2,$3,true,'2026-01-01')",
+      `insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,is_primary,starts_on) values ($1,$2,$3,true,'${fixtureDate("2026-01-01")}')`,
       [ids.term, ids.secondClass, people.get("class")!.memberships[0]],
     );
     const clients = [await signedIn("registrar"), await signedIn("registrar")];
@@ -519,8 +520,8 @@ describe.sequential("teacher assignment management", () => {
       target_term_id: ids.term,
       target_class_section_id: ids.thirdClass,
       assignment_is_primary: false,
-      assignment_starts_on: "2026-02-01",
-      assignment_ends_on: "2026-02-28",
+      assignment_starts_on: fixtureDate("2026-02-01"),
+      assignment_ends_on: fixtureDate("2026-02-28"),
     };
     const first = await registrar.rpc("create_class_teacher_assignment", {
       ...base,
@@ -532,7 +533,7 @@ describe.sequential("teacher assignment management", () => {
     });
     const duplicate = await registrar.rpc("create_class_teacher_assignment", {
       ...base,
-      assignment_starts_on: "2026-02-15",
+      assignment_starts_on: fixtureDate("2026-02-15"),
       target_staff_membership_id: people.get("class4")!.memberships[0]!,
     });
     expect(first.error).toBeNull();
@@ -548,14 +549,14 @@ describe.sequential("teacher assignment management", () => {
       target_class_section_id: ids.thirdClass,
       target_staff_membership_id: people.get("class3")!.memberships[0]!,
       assignment_is_primary: false,
-      assignment_starts_on: "2026-01-01",
+      assignment_starts_on: fixtureDate("2026-01-01"),
       assignment_ends_on: noDate,
     });
     const row = created.data![0]!;
     await registrar.rpc("update_class_teacher_assignment", {
       target_assignment_id: row.assignment_id,
       expected_updated_at: row.updated_at,
-      assignment_starts_on: "2026-01-02",
+      assignment_starts_on: fixtureDate("2026-01-02"),
       assignment_ends_on: noDate,
     });
     const before = await database.query(
@@ -565,7 +566,7 @@ describe.sequential("teacher assignment management", () => {
     const stale = await registrar.rpc("update_class_teacher_assignment", {
       target_assignment_id: row.assignment_id,
       expected_updated_at: row.updated_at,
-      assignment_starts_on: "2026-01-03",
+      assignment_starts_on: fixtureDate("2026-01-03"),
       assignment_ends_on: noDate,
     });
     const after = await database.query(
@@ -583,7 +584,7 @@ describe.sequential("teacher assignment management", () => {
       class_section_id: ids.thirdClass,
       subject_id: ids.secondSubject,
       staff_membership_id: people.get("subject")!.memberships[0]!,
-      starts_on: "2026-01-01",
+      starts_on: fixtureDate("2026-01-01"),
     });
     expect(result.error?.code).toBe("42501");
   });
@@ -606,8 +607,8 @@ describe.sequential("teacher assignment management", () => {
       target_term_id: ids.term,
       target_class_section_id: ids.class,
       target_subject_id: ids.subject,
-      assignment_starts_on: "2026-03-01",
-      assignment_ends_on: "2026-03-31",
+      assignment_starts_on: fixtureDate("2026-03-01"),
+      assignment_ends_on: fixtureDate("2026-03-31"),
     });
     expect(assignments.error).toBeNull();
     expect(directory.error).toBeNull();

@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const enabled = process.env.TEACHER_ASSIGNMENT_E2E === "1";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -109,11 +110,11 @@ test.describe.serial("teacher assignments", () => {
       ],
     );
     await database.query(
-      "insert into public.academic_years (id,school_id,name,starts_on,ends_on,status) values ($1,$2,'2026 Browser','2026-01-01','2026-12-31','ACTIVE'),($3,$4,'2026 Other','2026-01-01','2026-12-31','ACTIVE')",
+      `insert into public.academic_years (id,school_id,name,starts_on,ends_on,status) values ($1,$2,'2026 Browser','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE'),($3,$4,'2026 Other','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE')`,
       [ids.year, ids.school, ids.otherYear, ids.otherSchool],
     );
     await database.query(
-      "insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Browser Full Year',1,'2026-01-01','2026-12-31','OPEN')",
+      `insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Browser Full Year',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','OPEN')`,
       [ids.term, ids.year],
     );
     await database.query(
@@ -155,12 +156,12 @@ test.describe.serial("teacher assignments", () => {
     );
     multi.memberships.push(otherMembership);
     const subject = await database.query<{ id: string }>(
-      "insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on) values ($1,$2,$3,$4,'2026-01-01') returning id",
+      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on) values ($1,$2,$3,$4,'${fixtureDate("2026-01-01")}') returning id`,
       [ids.term, ids.class, ids.subject, people.get("subject")!.memberships[0]],
     );
     subjectAssignmentId = subject.rows[0]!.id;
     const classResult = await database.query<{ id: string }>(
-      "insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,is_primary,starts_on) values ($1,$2,$3,true,'2026-01-01') returning id",
+      `insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,is_primary,starts_on) values ($1,$2,$3,true,'${fixtureDate("2026-01-01")}') returning id`,
       [ids.term, ids.class, people.get("class")!.memberships[0]],
     );
     classAssignmentId = classResult.rows[0]!.id;

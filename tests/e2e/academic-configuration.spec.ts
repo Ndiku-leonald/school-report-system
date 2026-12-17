@@ -4,6 +4,7 @@ import { randomUUID } from "node:crypto";
 import { Client } from "pg";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const enabled = process.env.ACADEMIC_CONFIG_E2E === "1";
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
@@ -135,7 +136,7 @@ test.describe.serial("academic configuration", () => {
       `insert into public.teaching_assignments
          (term_id, class_section_id, subject_id, staff_membership_id, starts_on)
        values ('21000000-0000-4000-8000-000000000001', $1,
-         '40000000-0000-4000-8000-000000000001', $2, '2026-02-02')`,
+         '40000000-0000-4000-8000-000000000001', $2, '${fixtureDate("2026-02-02")}')`,
       [lockedClassId, membershipIds.at(-1)!],
     );
     await database.query(
@@ -144,7 +145,7 @@ test.describe.serial("academic configuration", () => {
        values ($1, '21000000-0000-4000-8000-000000000002',
          '30000000-0000-4000-8000-000000000002',
          '40000000-0000-4000-8000-000000000002',
-         'Editable E2E assessment', 1, 'DRAFT', '2026-05-25')`,
+         'Editable E2E assessment', 1, 'DRAFT', '${fixtureDate("2026-05-25")}')`,
       [draftSchemeId],
     );
     await database.query(
@@ -160,7 +161,7 @@ test.describe.serial("academic configuration", () => {
           is_active, effective_from)
        values ($1, $2, '20000000-0000-4000-8000-000000000001',
          '30000000-0000-4000-8000-000000000002',
-         'Editable E2E grading', 1, false, '2026-02-02')`,
+         'Editable E2E grading', 1, false, '${fixtureDate("2026-02-02")}')`,
       [draftScaleId, schoolId],
     );
     await database.query(
@@ -224,8 +225,8 @@ test.describe.serial("academic configuration", () => {
       page.getByRole("heading", { name: "Academic years and terms" }),
     ).toBeVisible();
     await page.getByLabel("Academic year name").fill(createdYearName);
-    await page.getByLabel("Starts on").fill("2032-01-01");
-    await page.getByLabel("Ends on").fill("2032-12-31");
+    await page.getByLabel("Starts on").fill(fixtureDate("2032-01-01"));
+    await page.getByLabel("Ends on").fill(fixtureDate("2032-12-31"));
     await page.getByRole("button", { name: "Create draft year" }).click();
     await expect(page.getByRole("status")).toContainText(
       "Draft academic year created.",
@@ -259,8 +260,8 @@ test.describe.serial("academic configuration", () => {
       has: page.getByRole("button", { name: "Create draft year" }),
     });
     await form.getByLabel("Academic year name").fill(`E2E ${nonce} invalid`);
-    await form.getByLabel("Starts on").fill("2033-12-31");
-    await form.getByLabel("Ends on").fill("2033-01-01");
+    await form.getByLabel("Starts on").fill(fixtureDate("2033-12-31"));
+    await form.getByLabel("Ends on").fill(fixtureDate("2033-01-01"));
     await form.getByRole("button", { name: "Create draft year" }).click();
     await expect(
       form.getByText("The end date must be after the start date."),
@@ -294,8 +295,8 @@ test.describe.serial("academic configuration", () => {
     await create.getByLabel("Academic year").selectOption(yearId);
     await create.getByLabel("Term name").fill(`E2E Term ${nonce}`);
     await create.getByLabel("Term number").fill("1");
-    await create.getByLabel("Starts on").fill("2032-01-01");
-    await create.getByLabel("Ends on").fill("2032-04-30");
+    await create.getByLabel("Starts on").fill(fixtureDate("2032-01-01"));
+    await create.getByLabel("Ends on").fill(fixtureDate("2032-04-30"));
     await create.getByRole("button", { name: "Create draft" }).click();
     await expect(create.getByRole("status")).toContainText(
       "Draft term created.",
