@@ -4,6 +4,7 @@ import {
   assertNoPrivilegedPublicEnvironmentVariables,
   parsePublicEnvironment,
 } from "./src/lib/env/schema";
+import { SECURITY_HEADERS } from "./src/lib/http/security-headers";
 
 const isProductionBuild = process.env.NODE_ENV === "production";
 
@@ -18,6 +19,10 @@ if (isProductionBuild) {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  poweredByHeader: false,
+  async headers() {
+    return [{ source: "/:path*", headers: [...SECURITY_HEADERS] }];
+  },
   outputFileTracingIncludes: {
     "/api/reports/[reportId]/pdf": [
       "./assets/fonts/report-noto-sans-400.ttf",

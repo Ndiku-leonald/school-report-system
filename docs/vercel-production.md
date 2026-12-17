@@ -146,11 +146,9 @@ The audit found route-level protections on sensitive file/data responses:
 - X-Content-Type-Options: nosniff
 - Referrer-Policy: no-referrer on the parent artifact response
 
-No global Content-Security-Policy, Strict-Transport-Security,
-Permissions-Policy, frame-ancestors, or X-Frame-Options policy is currently
-defined in next.config.ts or middleware. The final header policy is owned by
-the Stage 18K security review; no broad header redesign is introduced here so
-PDFs, fonts, Auth, and Supabase connections remain unaffected.
+Stage 18K added site-wide headers (CSP `frame-ancestors 'none'`,
+X-Frame-Options, HSTS, Referrer-Policy, Permissions-Policy, nosniff) via
+`src/lib/http/security-headers.ts`; see `docs/final-security-review.md`.
 
 ## Cache and private-data review
 
