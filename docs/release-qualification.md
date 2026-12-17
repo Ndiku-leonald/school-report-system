@@ -64,10 +64,11 @@ already created the record.
 
 | Item              | Expected           | Observed                                   |
 | ----------------- | ------------------ | ------------------------------------------ |
-| Migration count   | 41                 | 41 (41 pending in production)              |
+| Migration count   | 42                 | 42 (41 applied in production, 42 pending)  |
 | Migration 39 blob | `757b6650…3339`    | `757b6650d0bea38b388480cda19c5d789fc23339` |
 | Migration 40 blob | `4be48719…f807558` | `4be48719d4d0ee0316dca80ff99bcce64f807558` |
 | Migration 41      | Owner-approved fix | `20261217000000_41_…execute_privilege.sql` |
+| Migration 42      | Owner-approved fix | `20261217020000_42_…update_privilege.sql`  |
 
 No schema change was needed by 18I–18K.
 
@@ -100,6 +101,13 @@ code cannot satisfy these; each needs the owner's own action or approval.
   `supabase/tests/database/function_execute_privileges.test.sql`, which also
   guards the whole public schema against anon/PUBLIC execute. Applied to
   production with the next `supabase db push`.
+- **S-L2 (LOW):** the Settings page saves the school profile with the
+  service role, but Migration 08 granted it `SELECT` only on
+  `public.schools`. Production already allowed the update (its grants are
+  broader than the migrations), so a database rebuilt from migrations would
+  reject the save. Owner approved on 2026-12-17; fixed by Migration 42, a
+  column-level `UPDATE (name, address, phone, email)` grant, with
+  `supabase/tests/database/school_profile_privileges.test.sql`.
 - Advisor warnings for 152 `authenticated`-executable SECURITY DEFINER
   functions are by design (RPC architecture with in-function authorization).
   INFO-level unindexed foreign keys (85) and unused indexes (82) are
