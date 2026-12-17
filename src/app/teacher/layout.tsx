@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { requirePermission } from "@/lib/authorization/guards";
 import { filterNavigation } from "@/lib/authorization/navigation";
 import { teacherNavigation } from "@/lib/navigation";
+import { roleLabelFor } from "@/lib/staff/schemas";
 
 export const metadata: Metadata = {
   title: "Teacher workspace",
@@ -23,11 +24,11 @@ export default async function TeacherLayout({
 
   return (
     <AppShell
-      activeHref="/teacher"
       navigation={filterNavigation(teacherNavigation, context)}
       schoolName={context.staff.activeMembership.school.name}
       section="Teacher workspace"
       staffName={staffName}
+      roleLabel={roleLabelFor(context.activeRoles)}
     >
       {children}
     </AppShell>

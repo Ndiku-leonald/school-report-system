@@ -5,6 +5,7 @@ import { getInvitationRedirectUrl } from "../src/lib/auth/invitation-redirect";
 import { createStaffInvitationState } from "../src/lib/auth/invitation-state";
 import { createAdministrativeSupabaseClient } from "../src/lib/supabase/admin";
 import { getAdministrativeEnvironment } from "../src/lib/env/administrative";
+import { provisionStaffInvitation } from "../src/lib/staff/provision";
 import type { Database } from "../src/types/database.generated";
 
 type StaffRole = Database["public"]["Enums"]["staff_role"];
@@ -81,113 +82,33 @@ async function main() {
   }
 
   const admin = createAdministrativeSupabaseClient();
-  const { data: school, error: schoolError } = await admin
-    .from("schools")
-    .select("id")
-    .eq("id", input.schoolId)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (schoolError || !school) {
-    throw new Error("The selected active school was not found.");
-  }
-
-  const { data: duplicateMembership, error: duplicateError } = await admin
-    .from("school_staff_memberships")
-    .select("id")
-    .eq("school_id", input.schoolId)
-    .eq("employee_number", input.employeeNumber)
-    .maybeSingle();
-  if (duplicateError) {
-    throw new Error("Existing staff membership checks could not be completed.");
-  }
-  if (duplicateMembership) {
-    throw new Error(
-      "That employee number already belongs to a school membership.",
-    );
-  }
-
   const invitationState = createStaffInvitationState(input.email);
   const redirectTo = getInvitationRedirectUrl(
     environment.NEXT_PUBLIC_APP_URL,
     invitationState,
     input.redirectUrl,
   );
-  const { data: invite, error: inviteError } =
-    await admin.auth.admin.inviteUserByEmail(input.email, {
-      data: {
-        first_name: input.firstName,
-        last_name: input.lastName,
-        ...(input.middleName ? { middle_name: input.middleName } : {}),
-      },
-      redirectTo,
-    });
 
-  if (inviteError || !invite.user) {
-    throw new Error("The staff invitation could not be created.");
-  }
-
-  let shouldDeleteAuthUser = true;
-  let membershipId: string | null = null;
-
-  try {
-    const { error: profileError } = await admin.from("profiles").insert({
-      id: invite.user.id,
-      first_name: input.firstName,
-      last_name: input.lastName,
-      middle_name: input.middleName,
-    });
-    if (profileError) throw profileError;
-
-    const { data: membership, error: membershipError } = await admin
-      .from("school_staff_memberships")
-      .insert({
-        school_id: input.schoolId,
-        profile_id: invite.user.id,
-        employee_number: input.employeeNumber,
-        status: "INVITED",
-      })
-      .select("id")
-      .single();
-    if (membershipError) throw membershipError;
-    membershipId = membership.id;
-
-    const { error: rolesError } = await admin
-      .from("staff_role_assignments")
-      .insert(
-        input.roles.map((role) => ({
-          membership_id: membership.id,
-          role,
-        })),
-      );
-    if (rolesError) throw rolesError;
-
-    await recordSystemAuditEvent(admin, {
-      action: "STAFF_INVITED",
-      schoolId: input.schoolId,
-      entityId: membership.id,
-      newValues: {
-        role_count: input.roles.length,
-        status: "INVITED",
-      },
-    });
-    shouldDeleteAuthUser = false;
-  } finally {
-    if (shouldDeleteAuthUser) {
-      if (membershipId) {
-        await admin
-          .from("staff_role_assignments")
-          .delete()
-          .eq("membership_id", membershipId);
-        await admin
-          .from("school_staff_memberships")
-          .delete()
-          .eq("id", membershipId);
-      }
-      await admin.from("profiles").delete().eq("id", invite.user.id);
-      await admin.auth.admin.deleteUser(invite.user.id);
-    }
-  }
+  await provisionStaffInvitation({
+    admin,
+    schoolId: input.schoolId,
+    input: {
+      email: input.email,
+      firstName: input.firstName,
+      middleName: input.middleName,
+      lastName: input.lastName,
+      employeeNumber: input.employeeNumber,
+      roles: [...new Set(input.roles)],
+    },
+    redirectTo,
+    recordAudit: (membershipId) =>
+      recordSystemAuditEvent(admin, {
+        action: "STAFF_INVITED",
+        schoolId: input.schoolId,
+        entityId: membershipId,
+        newValues: { role_count: input.roles.length, status: "INVITED" },
+      }),
+  });
 
   console.log("Staff invitation provisioned successfully.");
 }

@@ -5,6 +5,7 @@ import { AppShell } from "@/components/layout/app-shell";
 import { requireAnyPermission } from "@/lib/authorization/guards";
 import { filterNavigation } from "@/lib/authorization/navigation";
 import { dashboardNavigation } from "@/lib/navigation";
+import { roleLabelFor } from "@/lib/staff/schemas";
 
 export const metadata: Metadata = {
   title: "Dashboard",
@@ -28,6 +29,11 @@ export default async function DashboardLayout({
     "REPORTS_GENERATE",
     "ANALYTICS_VIEW",
     "PROMOTION_VIEW",
+    "MARKS_REVIEW",
+    "MARKS_APPROVE",
+    "STAFF_VIEW",
+    "SCHOOL_SETTINGS_VIEW",
+    "AUDIT_VIEW",
   ]);
   const staffName = context.staff.profile
     ? `${context.staff.profile.first_name} ${context.staff.profile.last_name}`
@@ -35,11 +41,11 @@ export default async function DashboardLayout({
 
   return (
     <AppShell
-      activeHref="/dashboard"
       navigation={filterNavigation(dashboardNavigation, context)}
       schoolName={context.staff.activeMembership.school.name}
       section="Administration"
       staffName={staffName}
+      roleLabel={roleLabelFor(context.activeRoles)}
     >
       {children}
     </AppShell>
