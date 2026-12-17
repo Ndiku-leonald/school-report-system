@@ -4,6 +4,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -76,7 +77,7 @@ async function addPerson(key: string, role: Role, schoolId = ids.school) {
     [created.data.user.id, key],
   );
   await database.query(
-    "insert into public.school_staff_memberships (id,school_id,profile_id,employee_number,status,joined_at) values ($1,$2,$3,$4,'ACTIVE','2026-01-01')",
+    `insert into public.school_staff_memberships (id,school_id,profile_id,employee_number,status,joined_at) values ($1,$2,$3,$4,'ACTIVE','${fixtureDate("2026-01-01")}')`,
     [membershipId, schoolId, created.data.user.id, `MARK-${key}-${nonce}`],
   );
   await database.query(
@@ -289,7 +290,7 @@ describe.sequential("secure marks entry", () => {
     await addPerson("viewer", "HEAD_TEACHER");
     const teacherPerson = people.get("teacher")!;
     await database.query(
-      "insert into public.school_staff_memberships (id,school_id,profile_id,employee_number,status,joined_at) values ($1,$2,$3,$4,'ACTIVE','2026-01-01')",
+      `insert into public.school_staff_memberships (id,school_id,profile_id,employee_number,status,joined_at) values ($1,$2,$3,$4,'ACTIVE','${fixtureDate("2026-01-01")}')`,
       [
         ids.teacherOtherMembership,
         ids.otherSchool,

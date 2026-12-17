@@ -15,6 +15,7 @@ export default defineConfig({
     include: [
       "src/**/*.test.{ts,tsx}",
       "tests/promotion/promotion.helpers.test.ts",
+      "tests/fixture-dates.test.ts",
     ],
     setupFiles: ["./src/test/setup.ts"],
     coverage: {

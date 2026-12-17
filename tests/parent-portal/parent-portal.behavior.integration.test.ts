@@ -5,6 +5,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -279,7 +280,7 @@ describe
       );
       await db!.query(
         `insert into public.academic_years(id,school_id,name,starts_on,ends_on,status) values
-       ($1,$2,'2026','2026-01-01','2026-12-31','ACTIVE'),($3,$4,'2026','2026-01-01','2026-12-31','ACTIVE')`,
+       ($1,$2,'2026','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE'),($3,$4,'2026','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE')`,
         [fixture.yearA, fixture.schoolA, fixture.yearB, fixture.schoolB],
       );
       await db!.query(
@@ -301,7 +302,7 @@ describe
       );
       await db!.query(
         `insert into public.terms(id,academic_year_id,name,term_number,starts_on,ends_on,status) values
-       ($1,$2,'Term One',1,'2026-01-01','2026-04-30','MARKS_ENTRY'),($3,$4,'Term One',1,'2026-01-01','2026-04-30','MARKS_ENTRY')`,
+       ($1,$2,'Term One',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-04-30")}','MARKS_ENTRY'),($3,$4,'Term One',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-04-30")}','MARKS_ENTRY')`,
         [fixture.termA, fixture.yearA, fixture.termB, fixture.yearB],
       );
       await db!.query(
@@ -311,8 +312,8 @@ describe
       );
       await db!.query(
         `insert into public.students(id,school_id,admission_number,first_name,last_name,admission_date) values
-       ($1,$2,'S15-A','Ada','Guardian','2026-01-01'),($3,$2,'S15-B','Bob','Sibling','2026-01-01'),
-       ($4,$5,'S15-C','Cara','OtherSchool','2026-01-01')`,
+       ($1,$2,'S15-A','Ada','Guardian','${fixtureDate("2026-01-01")}'),($3,$2,'S15-B','Bob','Sibling','${fixtureDate("2026-01-01")}'),
+       ($4,$5,'S15-C','Cara','OtherSchool','${fixtureDate("2026-01-01")}')`,
         [
           fixture.studentA,
           fixture.schoolA,
@@ -323,8 +324,8 @@ describe
       );
       await db!.query(
         `insert into public.enrollments(id,student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values
-       ($1,$2,$3,$4,'1','ACTIVE','2026-01-01'),($5,$6,$3,$4,'2','ACTIVE','2026-01-01'),
-       ($7,$8,$9,$10,'1','ACTIVE','2026-01-01')`,
+       ($1,$2,$3,$4,'1','ACTIVE','${fixtureDate("2026-01-01")}'),($5,$6,$3,$4,'2','ACTIVE','${fixtureDate("2026-01-01")}'),
+       ($7,$8,$9,$10,'1','ACTIVE','${fixtureDate("2026-01-01")}')`,
         [
           fixture.enrollmentA,
           fixture.studentA,

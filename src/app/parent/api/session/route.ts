@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { readJsonBodyWithLimit } from "@/lib/http/request-size";
 import {
   getParentClientKey,
   verifyParentLogin,
@@ -29,16 +30,10 @@ function response(message: string, status: number, retryAfter = 0) {
 }
 
 export async function POST(request: Request) {
-  const contentLength = Number(request.headers.get("content-length") ?? 0);
-  if (contentLength > 2048)
+  const body = await readJsonBodyWithLimit(request);
+  if (!body.ok || body.empty)
     return response("The details could not be verified.", 400);
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return response("The details could not be verified.", 400);
-  }
-  const parsed = loginSchema.safeParse(body);
+  const parsed = loginSchema.safeParse(body.value);
   if (!parsed.success)
     return response("The details could not be verified.", 400);
 

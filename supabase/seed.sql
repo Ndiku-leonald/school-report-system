@@ -62,8 +62,8 @@ values (
   '20000000-0000-4000-8000-000000000001',
   '10000000-0000-4000-8000-000000000001',
   '2026 Academic Year',
-  '2026-02-02',
-  '2026-12-04',
+  (date '2026-02-02' + (current_date - date '2026-09-24')),
+  (date '2026-12-04' + (current_date - date '2026-09-24')),
   'ACTIVE'
 )
 on conflict (id) do update
@@ -89,8 +89,8 @@ values
     '20000000-0000-4000-8000-000000000001',
     'Term 1',
     1,
-    '2026-02-02',
-    '2026-05-01',
+    (date '2026-02-02' + (current_date - date '2026-09-24')),
+    (date '2026-05-01' + (current_date - date '2026-09-24')),
     'OPEN',
     false
   ),
@@ -99,8 +99,8 @@ values
     '20000000-0000-4000-8000-000000000001',
     'Term 2',
     2,
-    '2026-05-25',
-    '2026-09-13',
+    (date '2026-05-25' + (current_date - date '2026-09-24')),
+    (date '2026-09-13' + (current_date - date '2026-09-24')),
     'DRAFT',
     false
   ),
@@ -109,8 +109,8 @@ values
     '20000000-0000-4000-8000-000000000001',
     'Term 3',
     3,
-    '2026-09-14',
-    '2026-12-04',
+    (date '2026-09-14' + (current_date - date '2026-09-24')),
+    (date '2026-12-04' + (current_date - date '2026-09-24')),
     'DRAFT',
     true
   )
@@ -202,7 +202,7 @@ values (
   'Standard Term Assessment',
   1,
   'DRAFT',
-  '2026-02-02'
+  (date '2026-02-02' + (current_date - date '2026-09-24'))
 )
 on conflict (id) do update
 set
@@ -252,7 +252,7 @@ values (
   'Standard Percentage Scale',
   1,
   false,
-  '2026-02-02'
+  (date '2026-02-02' + (current_date - date '2026-09-24'))
 )
 on conflict (id) do update
 set

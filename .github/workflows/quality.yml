@@ -70,13 +70,29 @@ jobs:
 
       - name: Install Poppler for PDF visual regression
         env:
-          POPPLER_VERSION: 24.02.0-1ubuntu9.9
+          # Ubuntu deletes superseded security builds from the pool, so a pinned
+          # update can start returning 404. Fall back to the noble release build,
+          # which stays in the archive permanently.
+          POPPLER_VERSIONS: 24.02.0-1ubuntu9.11 24.02.0-1ubuntu9
+          POPPLER_POOL: https://archive.ubuntu.com/ubuntu/pool/main/p/poppler
         run: |
           sudo apt-get update
           mkdir -p "$RUNNER_TEMP/poppler"
-          curl -fsSL "https://security.ubuntu.com/ubuntu/pool/main/p/poppler/poppler-utils_${POPPLER_VERSION}_amd64.deb" -o "$RUNNER_TEMP/poppler/poppler-utils.deb"
-          curl -fsSL "https://security.ubuntu.com/ubuntu/pool/main/p/poppler/libpoppler134_${POPPLER_VERSION}_amd64.deb" -o "$RUNNER_TEMP/poppler/libpoppler134.deb"
-          sudo apt-get install -y "$RUNNER_TEMP/poppler/libpoppler134.deb" "$RUNNER_TEMP/poppler/poppler-utils.deb"
+          installed=""
+          for version in $POPPLER_VERSIONS; do
+            if curl -fsSL "$POPPLER_POOL/poppler-utils_${version}_amd64.deb" -o "$RUNNER_TEMP/poppler/poppler-utils.deb" \
+              && curl -fsSL "$POPPLER_POOL/libpoppler134_${version}_amd64.deb" -o "$RUNNER_TEMP/poppler/libpoppler134.deb"; then
+              installed="$version"
+              break
+            fi
+            echo "Poppler $version is unavailable; trying the next pinned build."
+          done
+          if [ -z "$installed" ]; then
+            echo "No pinned Poppler build could be downloaded." >&2
+            exit 1
+          fi
+          echo "Installing Poppler $installed"
+          sudo apt-get install -y --allow-downgrades "$RUNNER_TEMP/poppler/libpoppler134.deb" "$RUNNER_TEMP/poppler/poppler-utils.deb"
           pdftoppm -v
           pdfinfo -v
 
@@ -198,13 +214,29 @@ jobs:
 
       - name: Install pinned Poppler for PDF browser extraction
         env:
-          POPPLER_VERSION: 24.02.0-1ubuntu9.9
+          # Ubuntu deletes superseded security builds from the pool, so a pinned
+          # update can start returning 404. Fall back to the noble release build,
+          # which stays in the archive permanently.
+          POPPLER_VERSIONS: 24.02.0-1ubuntu9.11 24.02.0-1ubuntu9
+          POPPLER_POOL: https://archive.ubuntu.com/ubuntu/pool/main/p/poppler
         run: |
           sudo apt-get update
           mkdir -p "$RUNNER_TEMP/poppler"
-          curl -fsSL "https://security.ubuntu.com/ubuntu/pool/main/p/poppler/poppler-utils_${POPPLER_VERSION}_amd64.deb" -o "$RUNNER_TEMP/poppler/poppler-utils.deb"
-          curl -fsSL "https://security.ubuntu.com/ubuntu/pool/main/p/poppler/libpoppler134_${POPPLER_VERSION}_amd64.deb" -o "$RUNNER_TEMP/poppler/libpoppler134.deb"
-          sudo apt-get install -y "$RUNNER_TEMP/poppler/libpoppler134.deb" "$RUNNER_TEMP/poppler/poppler-utils.deb"
+          installed=""
+          for version in $POPPLER_VERSIONS; do
+            if curl -fsSL "$POPPLER_POOL/poppler-utils_${version}_amd64.deb" -o "$RUNNER_TEMP/poppler/poppler-utils.deb" \
+              && curl -fsSL "$POPPLER_POOL/libpoppler134_${version}_amd64.deb" -o "$RUNNER_TEMP/poppler/libpoppler134.deb"; then
+              installed="$version"
+              break
+            fi
+            echo "Poppler $version is unavailable; trying the next pinned build."
+          done
+          if [ -z "$installed" ]; then
+            echo "No pinned Poppler build could be downloaded." >&2
+            exit 1
+          fi
+          echo "Installing Poppler $installed"
+          sudo apt-get install -y --allow-downgrades "$RUNNER_TEMP/poppler/libpoppler134.deb" "$RUNNER_TEMP/poppler/poppler-utils.deb"
           pdftoppm -v
           pdfinfo -v
 
@@ -249,6 +281,15 @@ jobs:
 
       - name: Run promotion browser acceptance
         run: npm run test:e2e:promotion
+
+      - name: Upload browser test evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-database-results
+          path: test-results/
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Stop local Supabase
         if: always()

@@ -56,28 +56,28 @@ select extensions.ok(not has_table_privilege('authenticated', 'public.parent_acc
 insert into public.schools (id, name, slug, school_code)
 values ('f7000000-0000-4000-8000-000000000001', 'Synthetic Stage Seven School', 'synthetic-stage-seven', 'SYN-STG7');
 insert into public.academic_years (id, school_id, name, starts_on, ends_on, status)
-values ('f7100000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-000000000001', 'Synthetic 2026', '2026-01-01', '2026-12-31', 'ACTIVE');
+values ('f7100000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-000000000001', 'Synthetic 2026', (date '2026-01-01' + (current_date - date '2026-09-24')), (date '2026-12-31' + (current_date - date '2026-09-24')), 'ACTIVE');
 insert into public.grade_levels (id, school_id, code, name, sort_order)
 values ('f7200000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-000000000001', 'P1', 'Primary One', 1);
 insert into public.class_sections (id, academic_year_id, grade_level_id, name, class_code, capacity)
 values ('f7300000-0000-4000-8000-000000000001', 'f7100000-0000-4000-8000-000000000001', 'f7200000-0000-4000-8000-000000000001', 'P1 North', 'P1-N', 30);
 insert into public.students (id, school_id, admission_number, first_name, middle_name, last_name, admission_date)
-values ('f7400000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-000000000001', ' stg-001 ', ' Ada ', '  M.  ', ' O''Neil-Smith ', '2026-01-03');
+values ('f7400000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-000000000001', ' stg-001 ', ' Ada ', '  M.  ', ' O''Neil-Smith ', (date '2026-01-03' + (current_date - date '2026-09-24')));
 insert into public.guardians (id, school_id, first_name, last_name, phone, email)
 values ('f7500000-0000-4000-8000-000000000001', 'f7000000-0000-4000-8000-000000000001', ' Grace ', ' Hopper ', '+14155552671', ' GRACE@EXAMPLE.INVALID ');
 insert into public.enrollments (id, student_id, academic_year_id, class_section_id, class_number, status, enrolled_on)
-values ('f7600000-0000-4000-8000-000000000001', 'f7400000-0000-4000-8000-000000000001', 'f7100000-0000-4000-8000-000000000001', 'f7300000-0000-4000-8000-000000000001', ' 7 ', 'ACTIVE', '2026-01-03');
+values ('f7600000-0000-4000-8000-000000000001', 'f7400000-0000-4000-8000-000000000001', 'f7100000-0000-4000-8000-000000000001', 'f7300000-0000-4000-8000-000000000001', ' 7 ', 'ACTIVE', (date '2026-01-03' + (current_date - date '2026-09-24')));
 
 select extensions.is((select admission_number || '|' || first_name || '|' || middle_name || '|' || last_name from public.students where id = 'f7400000-0000-4000-8000-000000000001'), 'STG-001|Ada|M.|O''Neil-Smith', '42. student identity is canonically trimmed without damaging punctuation');
 select extensions.is((select email from public.guardians where id = 'f7500000-0000-4000-8000-000000000001'), 'grace@example.invalid', '43. guardian email is lowercase and trimmed');
 select extensions.is((select phone from public.guardians where id = 'f7500000-0000-4000-8000-000000000001'), '+14155552671', '44. internationally valid E.164 phone is preserved');
 select extensions.throws_ok($$insert into public.guardians (school_id, first_name, last_name, email) values ('f7000000-0000-4000-8000-000000000001', 'Bad', 'Email', 'not-an-email')$$, '22023', 'GUARDIAN_EMAIL_INVALID', '45. malformed guardian email is rejected');
 select extensions.throws_ok($$insert into public.guardians (school_id, first_name, last_name, phone) values ('f7000000-0000-4000-8000-000000000001', 'Bad', 'Phone', '0772123456')$$, '22023', 'GUARDIAN_PHONE_INVALID', '46. non-E.164 guardian phone is rejected');
-select extensions.throws_ok($$insert into public.students (school_id, admission_number, first_name, last_name, admission_date) values ('f7000000-0000-4000-8000-000000000001', ' stg-001 ', 'Other', 'Student', '2026-01-03')$$, '23505', null, '47. normalized duplicate admission is rejected');
+select extensions.throws_ok($$insert into public.students (school_id, admission_number, first_name, last_name, admission_date) values ('f7000000-0000-4000-8000-000000000001', ' stg-001 ', 'Other', 'Student', (date '2026-01-03' + (current_date - date '2026-09-24')))$$, '23505', null, '47. normalized duplicate admission is rejected');
 
 insert into public.students (id, school_id, admission_number, first_name, last_name, admission_date)
-values ('f7400000-0000-4000-8000-000000000002', 'f7000000-0000-4000-8000-000000000001', 'STG-002', 'Katherine', 'Johnson', '2026-01-03');
-select extensions.throws_ok($$insert into public.enrollments (student_id, academic_year_id, class_section_id, class_number, status, enrolled_on) values ('f7400000-0000-4000-8000-000000000002', 'f7100000-0000-4000-8000-000000000001', 'f7300000-0000-4000-8000-000000000001', ' 7 ', 'ACTIVE', '2026-01-03')$$, '23505', null, '48. duplicate current class number is rejected');
+values ('f7400000-0000-4000-8000-000000000002', 'f7000000-0000-4000-8000-000000000001', 'STG-002', 'Katherine', 'Johnson', (date '2026-01-03' + (current_date - date '2026-09-24')));
+select extensions.throws_ok($$insert into public.enrollments (student_id, academic_year_id, class_section_id, class_number, status, enrolled_on) values ('f7400000-0000-4000-8000-000000000002', 'f7100000-0000-4000-8000-000000000001', 'f7300000-0000-4000-8000-000000000001', ' 7 ', 'ACTIVE', (date '2026-01-03' + (current_date - date '2026-09-24')))$$, '23505', null, '48. duplicate current class number is rejected');
 select extensions.throws_ok($$delete from public.students where id = 'f7400000-0000-4000-8000-000000000001'$$, '55000', 'HISTORICAL_RECORD_DELETE_FORBIDDEN', '49. students cannot be physically deleted');
 select extensions.throws_ok($$delete from public.guardians where id = 'f7500000-0000-4000-8000-000000000001'$$, '55000', 'HISTORICAL_RECORD_DELETE_FORBIDDEN', '50. guardians cannot be physically deleted');
 select extensions.throws_ok($$delete from public.enrollments where id = 'f7600000-0000-4000-8000-000000000001'$$, '55000', 'HISTORICAL_RECORD_DELETE_FORBIDDEN', '51. enrolments cannot be physically deleted');
@@ -110,22 +110,22 @@ select extensions.ok(
 );
 
 insert into public.academic_years (id, school_id, name, starts_on, ends_on, status)
-values ('f7100000-0000-4000-8000-000000000002', 'f7000000-0000-4000-8000-000000000001', 'Synthetic 2027', '2027-01-01', '2027-12-31', 'DRAFT');
+values ('f7100000-0000-4000-8000-000000000002', 'f7000000-0000-4000-8000-000000000001', 'Synthetic 2027', (date '2027-01-01' + (current_date - date '2026-09-24')), (date '2027-12-31' + (current_date - date '2026-09-24')), 'DRAFT');
 insert into public.class_sections (id, academic_year_id, grade_level_id, name, class_code, capacity)
 values ('f7300000-0000-4000-8000-000000000002', 'f7100000-0000-4000-8000-000000000002', 'f7200000-0000-4000-8000-000000000001', 'P1 Later', 'P1-L', 30);
 
 select extensions.throws_ok(
   $$insert into public.enrollments (student_id,academic_year_id,class_section_id,status,enrolled_on)
-    values ('f7400000-0000-4000-8000-000000000001','f7100000-0000-4000-8000-000000000002','f7300000-0000-4000-8000-000000000002','ACTIVE','2027-01-10')$$,
+    values ('f7400000-0000-4000-8000-000000000001','f7100000-0000-4000-8000-000000000002','f7300000-0000-4000-8000-000000000002','ACTIVE',(date '2027-01-10' + (current_date - date '2026-09-24')))$$,
   '23505', null,
   '65. a second current enrolment in another academic year is rejected'
 );
 
 insert into public.students (id, school_id, admission_number, first_name, last_name, admission_date, status)
-values ('f7400000-0000-4000-8000-000000000003', 'f7000000-0000-4000-8000-000000000001', 'STG-003', 'Inactive', 'Learner', '2026-01-03', 'INACTIVE');
+values ('f7400000-0000-4000-8000-000000000003', 'f7000000-0000-4000-8000-000000000001', 'STG-003', 'Inactive', 'Learner', (date '2026-01-03' + (current_date - date '2026-09-24')), 'INACTIVE');
 select extensions.throws_ok(
   $$insert into public.enrollments (student_id,academic_year_id,class_section_id,status,enrolled_on)
-    values ('f7400000-0000-4000-8000-000000000003','f7100000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001','ACTIVE','2026-01-03')$$,
+    values ('f7400000-0000-4000-8000-000000000003','f7100000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001','ACTIVE',(date '2026-01-03' + (current_date - date '2026-09-24')))$$,
   '23514', 'CURRENT_ENROLLMENT_REQUIRES_ACTIVE_STUDENT',
   '66. active or repeating enrolment requires an active student'
 );
@@ -135,19 +135,19 @@ select extensions.throws_ok(
   '67. a non-active student cannot retain a current enrolment'
 );
 select extensions.throws_ok(
-  $$update public.enrollments set exited_on='2026-06-01' where id='f7600000-0000-4000-8000-000000000001'$$,
+  $$update public.enrollments set exited_on=(date '2026-06-01' + (current_date - date '2026-09-24')) where id='f7600000-0000-4000-8000-000000000001'$$,
   '23514', 'ENROLLMENT_EXIT_INVALID',
   '68. a current enrolment requires a null exit date'
 );
 select extensions.throws_ok(
   $$insert into public.enrollments (student_id,academic_year_id,class_section_id,status,enrolled_on)
-    values ('f7400000-0000-4000-8000-000000000002','f7100000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001','COMPLETED','2026-01-03')$$,
+    values ('f7400000-0000-4000-8000-000000000002','f7100000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001','COMPLETED',(date '2026-01-03' + (current_date - date '2026-09-24')))$$,
   '23514', 'ENROLLMENT_EXIT_REQUIRED',
   '69. a terminal enrolment requires an exit date'
 );
 select extensions.throws_ok(
   $$insert into public.enrollments (student_id,academic_year_id,class_section_id,status,enrolled_on,exited_on)
-    values ('f7400000-0000-4000-8000-000000000002','f7100000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001','WITHDRAWN','2026-02-03','2026-02-02')$$,
+    values ('f7400000-0000-4000-8000-000000000002','f7100000-0000-4000-8000-000000000001','f7300000-0000-4000-8000-000000000001','WITHDRAWN',(date '2026-02-03' + (current_date - date '2026-09-24')),(date '2026-02-02' + (current_date - date '2026-09-24')))$$,
   '23514', 'ENROLLMENT_EXIT_BEFORE_START',
   '70. a terminal enrolment exit cannot precede its start'
 );
@@ -196,7 +196,7 @@ select extensions.throws_ok(
 );
 drop index public.enrollment_one_current_per_student_idx;
 insert into public.enrollments (student_id,academic_year_id,class_section_id,status,enrolled_on)
-values ('f7400000-0000-4000-8000-000000000001','f7100000-0000-4000-8000-000000000002','f7300000-0000-4000-8000-000000000002','ACTIVE','2027-01-10');
+values ('f7400000-0000-4000-8000-000000000001','f7100000-0000-4000-8000-000000000002','f7300000-0000-4000-8000-000000000002','ACTIVE',(date '2027-01-10' + (current_date - date '2026-09-24')));
 select extensions.throws_ok(
   $$select internal.assert_current_enrollment_preflight()$$,
   '23514',

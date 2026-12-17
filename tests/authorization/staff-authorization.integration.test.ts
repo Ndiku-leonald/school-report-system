@@ -13,6 +13,20 @@ const databaseUrl = process.env.SUPABASE_LOCAL_DB_URL!;
 const password = "synthetic-authorization-password";
 const nonce = Date.now();
 
+// Assignment-scoped RLS requires today to fall inside the academic year, term
+// and assignment windows, so current-year fixture dates are relative to today
+// instead of fixed calendar dates that eventually expire.
+function relativeDate(offsetDays: number) {
+  const date = new Date();
+  date.setUTCDate(date.getUTCDate() + offsetDays);
+  return date.toISOString().slice(0, 10);
+}
+const yearStartsOn = relativeDate(-120);
+const yearEndsOn = relativeDate(80);
+const termStartsOn = relativeDate(-30);
+const termEndsOn = relativeDate(30);
+const enrolledOn = relativeDate(-100);
+
 const admin = createClient<Database>(url, serviceKey, {
   auth: {
     autoRefreshToken: false,
@@ -255,16 +269,16 @@ describe.sequential("local school-scoped authorization integration", () => {
             id: yearA,
             school_id: schoolA,
             name: `Synthetic A ${nonce}`,
-            starts_on: "2026-02-01",
-            ends_on: "2026-12-05",
+            starts_on: yearStartsOn,
+            ends_on: yearEndsOn,
             status: "ACTIVE",
           },
           {
             id: yearB,
             school_id: schoolB,
             name: `Synthetic B ${nonce}`,
-            starts_on: "2026-02-01",
-            ends_on: "2026-12-05",
+            starts_on: yearStartsOn,
+            ends_on: yearEndsOn,
             status: "ACTIVE",
           },
         ])
@@ -278,8 +292,8 @@ describe.sequential("local school-scoped authorization integration", () => {
             academic_year_id: yearA,
             name: "Synthetic Authorization Term",
             term_number: 1,
-            starts_on: "2026-05-25",
-            ends_on: "2026-12-04",
+            starts_on: termStartsOn,
+            ends_on: termEndsOn,
             status: "MARKS_ENTRY",
           },
           {
@@ -287,8 +301,8 @@ describe.sequential("local school-scoped authorization integration", () => {
             academic_year_id: yearB,
             name: "Synthetic Authorization Term",
             term_number: 1,
-            starts_on: "2026-05-25",
-            ends_on: "2026-12-04",
+            starts_on: termStartsOn,
+            ends_on: termEndsOn,
             status: "MARKS_ENTRY",
           },
         ])
@@ -377,7 +391,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             admission_number: `AUTHZ-A1-${nonce}`,
             first_name: "Synthetic",
             last_name: "Assigned",
-            admission_date: "2026-02-02",
+            admission_date: enrolledOn,
           },
           {
             id: studentA2,
@@ -385,7 +399,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             admission_number: `AUTHZ-A2-${nonce}`,
             first_name: "Synthetic",
             last_name: "Other",
-            admission_date: "2026-02-02",
+            admission_date: enrolledOn,
           },
           {
             id: studentB1,
@@ -393,7 +407,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             admission_number: `AUTHZ-B1-${nonce}`,
             first_name: "Synthetic",
             last_name: "School B",
-            admission_date: "2026-02-02",
+            admission_date: enrolledOn,
           },
         ])
       ).error,
@@ -407,7 +421,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             academic_year_id: yearA,
             class_section_id: classA1,
             status: "ACTIVE",
-            enrolled_on: "2026-02-02",
+            enrolled_on: enrolledOn,
           },
           {
             id: enrollmentA2,
@@ -415,7 +429,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             academic_year_id: yearA,
             class_section_id: classA2,
             status: "ACTIVE",
-            enrolled_on: "2026-02-02",
+            enrolled_on: enrolledOn,
           },
           {
             id: enrollmentAWithdrawn,
@@ -450,7 +464,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             academic_year_id: yearB,
             class_section_id: classB1,
             status: "ACTIVE",
-            enrolled_on: "2026-02-02",
+            enrolled_on: enrolledOn,
           },
         ])
       ).error,
@@ -467,7 +481,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             class_section_id: classA1,
             subject_id: subjectA1,
             staff_membership_id: subjectMembership,
-            starts_on: "2026-05-25",
+            starts_on: termStartsOn,
           },
           {
             id: teachingA2,
@@ -475,7 +489,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             class_section_id: classA1,
             subject_id: subjectA2,
             staff_membership_id: adminMembership,
-            starts_on: "2026-05-25",
+            starts_on: termStartsOn,
           },
           {
             id: teachingA3,
@@ -483,7 +497,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             class_section_id: classA2,
             subject_id: subjectA1,
             staff_membership_id: adminMembership,
-            starts_on: "2026-05-25",
+            starts_on: termStartsOn,
           },
           {
             id: teachingB1,
@@ -491,7 +505,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             class_section_id: classB1,
             subject_id: subjectB1,
             staff_membership_id: identities.get("multi-school-b")!.membershipId,
-            starts_on: "2026-05-25",
+            starts_on: termStartsOn,
           },
         ])
       ).error,
@@ -503,7 +517,7 @@ describe.sequential("local school-scoped authorization integration", () => {
           term_id: termA,
           class_section_id: classA1,
           staff_membership_id: identities.get("class")!.membershipId,
-          starts_on: "2026-05-25",
+          starts_on: termStartsOn,
         })
       ).error,
     );
@@ -517,7 +531,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             grade_level_id: gradeA,
             subject_id: subjectA1,
             name: "Synthetic English",
-            effective_from: "2026-05-25",
+            effective_from: termStartsOn,
           },
           {
             id: schemeA2,
@@ -525,7 +539,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             grade_level_id: gradeA,
             subject_id: subjectA2,
             name: "Synthetic Mathematics",
-            effective_from: "2026-05-25",
+            effective_from: termStartsOn,
           },
           {
             id: schemeB1,
@@ -533,7 +547,7 @@ describe.sequential("local school-scoped authorization integration", () => {
             grade_level_id: gradeB,
             subject_id: subjectB1,
             name: "Synthetic School B English",
-            effective_from: "2026-05-25",
+            effective_from: termStartsOn,
           },
         ])
       ).error,

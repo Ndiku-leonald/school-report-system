@@ -52,7 +52,7 @@ values (
   'Draft overlap fixture',
   2,
   false,
-  '2026-02-02'
+  (date '2026-02-02' + (current_date - date '2026-09-24'))
 );
 
 insert into public.grading_bands (
@@ -70,8 +70,8 @@ select extensions.throws_ok(
     values (
       '10000000-0000-4000-8000-000000000001',
       'Invalid dates',
-      '2027-12-31',
-      '2027-01-01'
+      (date '2027-12-31' + (current_date - date '2026-09-24')),
+      (date '2027-01-01' + (current_date - date '2026-09-24'))
     )
   $$,
   '23514'
@@ -85,8 +85,8 @@ select extensions.throws_ok(
     values (
       '10000000-0000-4000-8000-000000000001',
       'Second active year',
-      '2027-01-01',
-      '2027-12-31',
+      (date '2027-01-01' + (current_date - date '2026-09-24')),
+      (date '2027-12-31' + (current_date - date '2026-09-24')),
       'ACTIVE'
     )
   $$,
@@ -139,7 +139,7 @@ values (
   '70000000-0000-4000-8000-000000000001',
   'TEST-EMP-001',
   'ACTIVE',
-  '2026-02-02'
+  (date '2026-02-02' + (current_date - date '2026-09-24'))
 );
 
 insert into public.schools (
@@ -201,7 +201,7 @@ values (
   '70000000-0000-4000-8000-000000000002',
   'TEST-OTHER-001',
   'ACTIVE',
-  '2026-02-02'
+  (date '2026-02-02' + (current_date - date '2026-09-24'))
 );
 
 insert into public.staff_role_assignments (
@@ -294,7 +294,7 @@ values
     'SYNTH-001',
     'Synthetic',
     'Learner One',
-    '2026-02-02'
+    (date '2026-02-02' + (current_date - date '2026-09-24'))
   ),
   (
     '73000000-0000-4000-8000-000000000002',
@@ -302,7 +302,7 @@ values
     'SYNTH-002',
     'Synthetic',
     'Learner Two',
-    '2026-02-02'
+    (date '2026-02-02' + (current_date - date '2026-09-24'))
   );
 
 select extensions.throws_ok(
@@ -319,7 +319,7 @@ select extensions.throws_ok(
       'SYNTH-001',
       'Duplicate',
       'Synthetic Learner',
-      '2026-02-02'
+      (date '2026-02-02' + (current_date - date '2026-09-24'))
     )
   $$,
   '23505'
@@ -338,14 +338,14 @@ values
     '73000000-0000-4000-8000-000000000001',
     '20000000-0000-4000-8000-000000000001',
     '72000000-0000-4000-8000-000000000001',
-    '2026-02-02'
+    (date '2026-02-02' + (current_date - date '2026-09-24'))
   ),
   (
     '74000000-0000-4000-8000-000000000002',
     '73000000-0000-4000-8000-000000000002',
     '20000000-0000-4000-8000-000000000001',
     '72000000-0000-4000-8000-000000000002',
-    '2026-02-02'
+    (date '2026-02-02' + (current_date - date '2026-09-24'))
   );
 
 insert into public.teaching_assignments (
@@ -362,7 +362,7 @@ values (
   '72000000-0000-4000-8000-000000000001',
   '40000000-0000-4000-8000-000000000001',
   '71000000-0000-4000-8000-000000000001',
-  '2026-02-02'
+  (date '2026-02-02' + (current_date - date '2026-09-24'))
 );
 
 select extensions.throws_ok(
@@ -379,7 +379,7 @@ select extensions.throws_ok(
       '72000000-0000-4000-8000-000000000001',
       '40000000-0000-4000-8000-000000000001',
       '71000000-0000-4000-8000-000000000001',
-      '2026-02-02'
+      (date '2026-02-02' + (current_date - date '2026-09-24'))
     )
   $$,
   '23505'
@@ -402,7 +402,7 @@ values
     '40000000-0000-4000-8000-000000000002',
     'Invalid component fixture',
     1,
-    '2026-02-02'
+    (date '2026-02-02' + (current_date - date '2026-09-24'))
   ),
   (
     '76000000-0000-4000-8000-000000000002',
@@ -411,7 +411,7 @@ values
     '40000000-0000-4000-8000-000000000003',
     'Invalid total fixture',
     1,
-    '2026-02-02'
+    (date '2026-02-02' + (current_date - date '2026-09-24'))
   );
 
 select extensions.throws_ok(

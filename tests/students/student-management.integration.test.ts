@@ -4,6 +4,7 @@ import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Database } from "../../src/types/database.generated";
+import { fixtureDate } from "../fixture-dates";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -104,7 +105,7 @@ async function createFixtureStudent(label: string) {
   const id = randomUUID();
   const result = await database.query<{ id: string; updated_at: string }>(
     `insert into public.students (id,school_id,admission_number,first_name,last_name,admission_date)
-     values ($1,$2,$3,$4,'Learner','2026-02-01') returning id,updated_at::text`,
+     values ($1,$2,$3,$4,'Learner','${fixtureDate("2026-02-01")}') returning id,updated_at::text`,
     [id, schoolId, `${label}-${nonce}-${id.slice(0, 6)}`, label],
   );
   return result.rows[0]!;
@@ -141,9 +142,9 @@ describe.sequential("local student-management security and workflows", () => {
     );
     await database.query(
       `insert into public.academic_years (id,school_id,name,starts_on,ends_on,status)
-       values ($1,$2,'2026 Synthetic','2026-01-01','2026-12-31','ACTIVE'),
-              ($3,$2,'2027 Synthetic','2027-01-01','2027-12-31','DRAFT'),
-              ($4,$5,'2026 Other','2026-01-01','2026-12-31','ACTIVE')`,
+       values ($1,$2,'2026 Synthetic','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE'),
+              ($3,$2,'2027 Synthetic','${fixtureDate("2027-01-01")}','${fixtureDate("2027-12-31")}','DRAFT'),
+              ($4,$5,'2026 Other','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE')`,
       [yearId, schoolId, laterYearId, otherYearId, otherSchoolId],
     );
     await database.query(
@@ -171,7 +172,7 @@ describe.sequential("local student-management security and workflows", () => {
       ],
     );
     await database.query(
-      `insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Full Year',1,'2026-01-01','2026-12-31','OPEN')`,
+      `insert into public.terms (id,academic_year_id,name,term_number,starts_on,ends_on,status) values ($1,$2,'Full Year',1,'${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','OPEN')`,
       [termId, yearId],
     );
     await database.query(
@@ -199,28 +200,28 @@ describe.sequential("local student-management security and workflows", () => {
       [otherMembershipId],
     );
     await database.query(
-      `insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,'2026-01-01',true)`,
+      `insert into public.class_teacher_assignments (term_id,class_section_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,'${fixtureDate("2026-01-01")}',true)`,
       [termId, classId, identities.get("class")!.membershipId],
     );
     await database.query(
-      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,$4,'2026-01-01',true)`,
+      `insert into public.teaching_assignments (term_id,class_section_id,subject_id,staff_membership_id,starts_on,is_active) values ($1,$2,$3,$4,'${fixtureDate("2026-01-01")}',true)`,
       [termId, classId, subjectId, identities.get("subject")!.membershipId],
     );
     const assigned = await database.query<{ id: string }>(
-      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Assigned','Learner','2026-02-01') returning id`,
+      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Assigned','Learner','${fixtureDate("2026-02-01")}') returning id`,
       [schoolId, `ASSIGNED-${nonce}`],
     );
     assignedStudentId = assigned.rows[0]!.id;
     await database.query(
-      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'10','ACTIVE','2026-02-01')`,
+      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'10','ACTIVE','${fixtureDate("2026-02-01")}')`,
       [assignedStudentId, yearId, classId],
     );
     const full = await database.query<{ id: string }>(
-      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Capacity','Learner','2026-02-01') returning id`,
+      `insert into public.students (school_id,admission_number,first_name,last_name,admission_date) values ($1,$2,'Capacity','Learner','${fixtureDate("2026-02-01")}') returning id`,
       [schoolId, `FULL-${nonce}`],
     );
     await database.query(
-      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'1','ACTIVE','2026-02-01')`,
+      `insert into public.enrollments (student_id,academic_year_id,class_section_id,class_number,status,enrolled_on) values ($1,$2,$3,'1','ACTIVE','${fixtureDate("2026-02-01")}')`,
       [full.rows[0]!.id, yearId, fullClassId],
     );
     registrar = await signedIn("registrar");
@@ -268,8 +269,8 @@ describe.sequential("local student-management security and workflows", () => {
       middle_name: "",
       last_name: "Lovelace",
       gender: "",
-      date_of_birth: "2018-01-01",
-      admission_date: "2026-02-01",
+      date_of_birth: fixtureDate("2018-01-01"),
+      admission_date: fixtureDate("2026-02-01"),
       initial_academic_year_id: yearId,
       initial_class_section_id: classId,
       class_number: "21",
@@ -296,8 +297,8 @@ describe.sequential("local student-management security and workflows", () => {
       middle_name: "",
       last_name: "Learner",
       gender: "",
-      date_of_birth: "2018-01-01",
-      admission_date: "2026-02-01",
+      date_of_birth: fixtureDate("2018-01-01"),
+      admission_date: fixtureDate("2026-02-01"),
     });
     expect(result.error?.code).toBe("23505");
   });
@@ -315,8 +316,8 @@ describe.sequential("local student-management security and workflows", () => {
       middle_name: "",
       last_name: "Lovelace",
       gender: "Female",
-      date_of_birth: "2018-01-01",
-      admission_date: "2026-02-01",
+      date_of_birth: fixtureDate("2018-01-01"),
+      admission_date: fixtureDate("2026-02-01"),
     });
     expect(updated.error).toBeNull();
     admittedUpdatedAt = updated.data![0]!.updated_at;
@@ -328,8 +329,8 @@ describe.sequential("local student-management security and workflows", () => {
       middle_name: "",
       last_name: "Edit",
       gender: "",
-      date_of_birth: "2018-01-01",
-      admission_date: "2026-02-01",
+      date_of_birth: fixtureDate("2018-01-01"),
+      admission_date: fixtureDate("2026-02-01"),
     });
     expect(stale.error?.code).toBe("PT409");
     const after = await database.query<{ count: string }>(
@@ -362,7 +363,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_student_id: admittedStudentId,
       expected_updated_at: admittedUpdatedAt,
       target_status: "INACTIVE",
-      effective_date: "2026-07-01",
+      effective_date: fixtureDate("2026-07-01"),
       reason: "Synthetic denial",
     });
     expect(result.error?.code).toBe("42501");
@@ -406,7 +407,7 @@ describe.sequential("local student-management security and workflows", () => {
         target_class_section_id: destinationId,
         class_number: "1",
         enrollment_status: "ACTIVE",
-        enrolled_on: "2026-03-01",
+        enrolled_on: fixtureDate("2026-03-01"),
         capacity_override: false,
         capacity_override_reason: "",
       }),
@@ -416,7 +417,7 @@ describe.sequential("local student-management security and workflows", () => {
         target_class_section_id: destinationId,
         class_number: "2",
         enrollment_status: "ACTIVE",
-        enrolled_on: "2026-03-01",
+        enrolled_on: fixtureDate("2026-03-01"),
         capacity_override: false,
         capacity_override_reason: "",
       }),
@@ -457,7 +458,7 @@ describe.sequential("local student-management security and workflows", () => {
     const inserted = await database.query<{ id: string; updated_at: string }>(
       `insert into public.enrollments
         (student_id,academic_year_id,class_section_id,status,enrolled_on)
-       values ($1,$3,$4,'ACTIVE','2026-03-01'),($2,$3,$4,'ACTIVE','2026-03-01')
+       values ($1,$3,$4,'ACTIVE','${fixtureDate("2026-03-01")}'),($2,$3,$4,'ACTIVE','${fixtureDate("2026-03-01")}')
        returning id,updated_at::text`,
       [studentA.id, studentB.id, yearId, sourceId],
     );
@@ -516,7 +517,7 @@ describe.sequential("local student-management security and workflows", () => {
         target_class_section_id: destinationId,
         class_number: "1",
         enrollment_status: "ACTIVE",
-        enrolled_on: "2026-03-01",
+        enrolled_on: fixtureDate("2026-03-01"),
         capacity_override: false,
         capacity_override_reason: "",
       })
@@ -734,7 +735,7 @@ describe.sequential("local student-management security and workflows", () => {
       admission_number: `FORGED-${nonce}`,
       first_name: "Forged",
       last_name: "Browser",
-      admission_date: "2026-02-01",
+      admission_date: fixtureDate("2026-02-01"),
     });
     expect(direct.error).not.toBeNull();
   });
@@ -747,7 +748,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_class_section_id: classId,
       class_number: "31",
       enrollment_status: "ACTIVE",
-      enrolled_on: "2026-02-01",
+      enrolled_on: fixtureDate("2026-02-01"),
       capacity_override: false,
       capacity_override_reason: "",
     });
@@ -756,7 +757,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_enrollment_id: initial.data![0]!.enrollment_id,
       expected_updated_at: initial.data![0]!.updated_at,
       target_status: "COMPLETED",
-      exited_on: "2026-12-31",
+      exited_on: fixtureDate("2026-12-31"),
       reason: "Academic year completed",
     });
     expect(completed.error).toBeNull();
@@ -785,7 +786,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_class_section_id: laterClassId,
       class_number: "7",
       enrollment_status: "ACTIVE",
-      enrolled_on: "2027-01-15",
+      enrolled_on: fixtureDate("2027-01-15"),
       capacity_override: false,
       capacity_override_reason: "",
     });
@@ -834,7 +835,7 @@ describe.sequential("local student-management security and workflows", () => {
       database.query(
         `insert into public.enrollments
           (student_id,academic_year_id,class_section_id,status,enrolled_on)
-         values ($1,$2,$3,'REPEATING','2026-03-01')`,
+         values ($1,$2,$3,'REPEATING','${fixtureDate("2026-03-01")}')`,
         [student.id, yearId, classId],
       ),
     ).rejects.toMatchObject({ code: "23505" });
@@ -846,7 +847,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_student_id: student.id,
       expected_updated_at: student.updated_at,
       target_status: "INACTIVE",
-      effective_date: "2026-04-01",
+      effective_date: fixtureDate("2026-04-01"),
       reason: "Temporary approved inactivity",
     });
     expect(inactive.error).toBeNull();
@@ -856,7 +857,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_class_section_id: classId,
       class_number: "41",
       enrollment_status: "ACTIVE",
-      enrolled_on: "2026-04-02",
+      enrolled_on: fixtureDate("2026-04-02"),
       capacity_override: false,
       capacity_override_reason: "",
     });
@@ -865,7 +866,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_student_id: student.id,
       expected_updated_at: inactive.data![0]!.updated_at,
       target_status: "ACTIVE",
-      effective_date: "2026-04-03",
+      effective_date: fixtureDate("2026-04-03"),
       reason: "Approved return to active study",
     });
     expect(reactivated.error).toBeNull();
@@ -875,7 +876,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_class_section_id: classId,
       class_number: "41",
       enrollment_status: "ACTIVE",
-      enrolled_on: "2026-04-03",
+      enrolled_on: fixtureDate("2026-04-03"),
       capacity_override: false,
       capacity_override_reason: "",
     });
@@ -893,13 +894,13 @@ describe.sequential("local student-management security and workflows", () => {
     const historical = await database.query<{ id: string }>(
       `insert into public.enrollments
         (student_id,academic_year_id,class_section_id,status,enrolled_on,exited_on)
-       values ($1,$2,$3,'WITHDRAWN','2026-02-01','2026-05-01') returning id`,
+       values ($1,$2,$3,'WITHDRAWN','${fixtureDate("2026-02-01")}','${fixtureDate("2026-05-01")}') returning id`,
       [student.id, yearId, classId],
     );
     await database.query(
       `insert into public.enrollments
         (student_id,academic_year_id,class_section_id,status,enrolled_on)
-       values ($1,$2,$3,'ACTIVE','2026-05-02')`,
+       values ($1,$2,$3,'ACTIVE','${fixtureDate("2026-05-02")}')`,
       [student.id, yearId, unassignedClassId],
     );
     const schoolwide = await registrar.rpc("list_students", {
@@ -933,7 +934,7 @@ describe.sequential("local student-management security and workflows", () => {
       target_student_id: admittedStudentId,
       expected_updated_at: admittedUpdatedAt,
       target_status: "WITHDRAWN",
-      effective_date: "2026-08-01",
+      effective_date: fixtureDate("2026-08-01"),
       reason: "Synthetic family relocation",
     });
     expect(result.error).toBeNull();
@@ -948,7 +949,7 @@ describe.sequential("local student-management security and workflows", () => {
     expect(row.rows[0]).toMatchObject({
       student_status: "WITHDRAWN",
       enrollment_status: "WITHDRAWN",
-      exited_on: "2026-08-01",
+      exited_on: fixtureDate("2026-08-01"),
     });
   });
 
@@ -965,8 +966,8 @@ describe.sequential("local student-management security and workflows", () => {
       middle_name: "",
       last_name: "Denied",
       gender: "",
-      date_of_birth: "2018-01-01",
-      admission_date: "2026-02-01",
+      date_of_birth: fixtureDate("2018-01-01"),
+      admission_date: fixtureDate("2026-02-01"),
     });
     expect(mutation.error?.code).toBe("42501");
   });

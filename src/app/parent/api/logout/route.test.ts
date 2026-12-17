@@ -52,4 +52,36 @@ describe("parent logout route", () => {
     );
     expect(revokeParentSession).toHaveBeenCalledOnce();
   });
+
+  it("allows same-origin logout on a deployment alias and stays on it", async () => {
+    revokeParentSession.mockClear();
+    revokeParentSession.mockResolvedValueOnce(undefined);
+
+    const response = await POST(
+      new Request("https://preview-abc.vercel.app/parent/api/logout", {
+        method: "POST",
+        headers: { origin: "https://preview-abc.vercel.app" },
+      }),
+    );
+
+    expect(response.status).toBe(303);
+    expect(response.headers.get("location")).toBe(
+      "https://preview-abc.vercel.app/parent/login",
+    );
+    expect(revokeParentSession).toHaveBeenCalledOnce();
+  });
+
+  it("rejects a malformed Origin header", async () => {
+    revokeParentSession.mockClear();
+
+    const response = await POST(
+      new Request("https://school.example/parent/api/logout", {
+        method: "POST",
+        headers: { origin: "null" },
+      }),
+    );
+
+    expect(response.status).toBe(403);
+    expect(revokeParentSession).not.toHaveBeenCalled();
+  });
 });
