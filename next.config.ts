@@ -18,6 +18,10 @@ if (isProductionBuild) {
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
+  // Next 16.5 renders a role="status" dev indicator that collides with the
+  // application's own status regions in browser tests. Dev-only; no effect
+  // on production builds.
+  devIndicators: false,
   outputFileTracingIncludes: {
     "/api/reports/[reportId]/pdf": [
       "./assets/fonts/report-noto-sans-400.ttf",
