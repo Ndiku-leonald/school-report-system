@@ -36,8 +36,8 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
             Marks, approvals and report cards in one secure place.
           </p>
           <p className="mt-4 text-sm leading-6 text-white/75">
-            Your account, role and school membership are checked every time you
-            open the workspace.
+            Your account and school membership are checked every time you open
+            the workspace.
           </p>
         </div>
         <p className="text-xs text-white/60">
