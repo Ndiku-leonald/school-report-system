@@ -798,7 +798,9 @@ test.describe.serial("report snapshots dedicated browser verification", () => {
   });
   test("31. subject result preserves grade", async ({ page }) => {
     await openGeneratedReport(page);
-    await expect(page.getByText("A").last()).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "A", exact: true }),
+    ).toBeVisible();
   });
   test("32. subject result preserves aggregate points column", async ({
     page,
