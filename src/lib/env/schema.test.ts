@@ -149,6 +149,21 @@ describe("environment validation", () => {
     ).toThrow(/NEXT_PUBLIC_AUTH_FLOW_SIGNING_SECRET/);
   });
 
+  it("rejects a public direct database URL but allows redirect names", () => {
+    expect(() =>
+      parsePublicEnvironment({
+        ...validPublicEnvironment,
+        NEXT_PUBLIC_DIRECT_URL: "postgres://example.invalid/db",
+      }),
+    ).toThrow(/NEXT_PUBLIC_DIRECT_URL/);
+    expect(() =>
+      parsePublicEnvironment({
+        ...validPublicEnvironment,
+        NEXT_PUBLIC_REDIRECT_URL: "https://school.example/after-login",
+      }),
+    ).not.toThrow();
+  });
+
   it("rejects an auth secret reused as a Supabase key", () => {
     expect(() =>
       parseAuthenticationFlowEnvironment({

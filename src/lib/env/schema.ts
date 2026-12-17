@@ -253,7 +253,9 @@ export function assertNoPrivilegedPublicEnvironmentVariables(
   const suspiciousNames = Object.keys(environment).filter(
     (variableName) =>
       /^NEXT_PUBLIC_/i.test(variableName) &&
-      /(SECRET|TOKEN|PASSWORD|HMAC|SIGNING|SERVICE_ROLE|DATABASE|DIRECT|PRIVATE|CREDENTIAL)/i.test(
+      // DIRECT must be a whole underscore-delimited word (DIRECT_URL) so that
+      // harmless names such as NEXT_PUBLIC_REDIRECT_URL are not rejected.
+      /(SECRET|TOKEN|PASSWORD|HMAC|SIGNING|SERVICE_ROLE|DATABASE|PRIVATE|CREDENTIAL)|(?:^|_)DIRECT(?:_|$)/i.test(
         variableName,
       ),
   );

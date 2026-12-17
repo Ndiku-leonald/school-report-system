@@ -5,7 +5,7 @@ import {
   contentDisposition,
   safeReportFilename,
 } from "@/lib/report-pdf/format";
-import { exceedsContentLength } from "@/lib/http/request-size";
+import { readJsonBodyWithLimit } from "@/lib/http/request-size";
 import { materializeReportArtifact } from "@/lib/report-publication/service";
 import { downloadReportArtifact } from "@/lib/report-publication/service";
 import { getGeneratedReport } from "@/lib/report-snapshots/data";
@@ -30,17 +30,15 @@ export async function POST(
       { message: "The report artifact is unavailable." },
       { status: 404 },
     );
-  if (exceedsContentLength(request.headers.get("content-length")))
+  const body = await readJsonBodyWithLimit(request);
+  if (!body.ok && body.reason === "too_large")
     return NextResponse.json(
       { message: "The report artifact request is invalid." },
       { status: 400 },
     );
-  let input: unknown = {};
-  try {
-    input = await request.json();
-  } catch {
-    // An empty body is valid; the server reads the current workflow version.
-  }
+  // An empty (or unparseable) body is valid; the server reads the current
+  // workflow version. This preserves the route's original lenient contract.
+  const input: unknown = body.ok && !body.empty ? body.value : {};
   const parsed = requestSchema.safeParse(input);
   if (!parsed.success)
     return NextResponse.json(
