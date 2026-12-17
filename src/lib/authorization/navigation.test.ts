@@ -18,9 +18,9 @@ const navigation = [
   },
   {
     label: "Students",
+    href: "/dashboard/students",
     icon: LayoutDashboard,
     permissions: ["STUDENTS_VIEW_ALL", "STUDENTS_VIEW_ASSIGNED"] as const,
-    unavailable: true,
   },
 ];
 

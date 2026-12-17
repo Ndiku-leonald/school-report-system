@@ -9,7 +9,7 @@ describe("LandingPage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /academic results, handled with care/i,
+        name: /every child.s progress, recorded with care/i,
       }),
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Staff sign in" })).toHaveAttribute(

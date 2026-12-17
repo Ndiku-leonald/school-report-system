@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 test("foundation routes load and remain navigable", async ({ page }) => {
   await page.goto("/");
 
-  await expect.soft(page).toHaveTitle(/Primary School Academic Results/);
+  await expect.soft(page).toHaveTitle(/St\. Gerald.s Academy/);
   await expect
     .soft(
       page.getByRole("heading", {
-        name: /academic results, handled with care/i,
+        name: /every child.s progress, recorded with care/i,
       }),
     )
     .toBeVisible();

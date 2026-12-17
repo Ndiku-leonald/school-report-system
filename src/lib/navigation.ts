@@ -10,6 +10,7 @@ import {
   Settings,
   Shapes,
   SlidersHorizontal,
+  UserPlus,
   Users,
 } from "lucide-react";
 
@@ -30,9 +31,9 @@ export const dashboardNavigation: NavigationItem[] = [
   },
   {
     label: "Staff",
-    icon: Users,
+    href: "/dashboard/staff",
+    icon: UserPlus,
     permissions: ["STAFF_VIEW"],
-    unavailable: true,
   },
   {
     label: "Academic setup",
@@ -78,15 +79,15 @@ export const dashboardNavigation: NavigationItem[] = [
   },
   {
     label: "Settings",
+    href: "/dashboard/settings",
     icon: Settings,
     permissions: ["SCHOOL_SETTINGS_VIEW"],
-    unavailable: true,
   },
   {
     label: "Audit Logs",
+    href: "/dashboard/audit",
     icon: ScrollText,
     permissions: ["AUDIT_VIEW"],
-    unavailable: true,
   },
 ];
 
@@ -120,11 +121,5 @@ export const teacherNavigation: NavigationItem[] = [
     href: "/teacher/marks",
     icon: ListChecks,
     permissions: ["MARKS_VIEW_ASSIGNED", "MARKS_ENTER"],
-  },
-  {
-    label: "Submissions",
-    href: "/teacher/marks",
-    icon: ClipboardCheck,
-    permissions: ["MARKS_SUBMIT"],
   },
 ];
