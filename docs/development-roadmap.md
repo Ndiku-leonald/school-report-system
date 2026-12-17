@@ -446,7 +446,17 @@ stores progression application evidence.
 - Authorized head teachers confirm decisions and provide reasons for overrides.
 - Historical decisions remain stable, auditable, and linked to their source snapshot.
 
-Stage 18 remains unstarted.
+Stage 18 progress (updated 2026-12-17):
+
+| Stage                     | Status                                              | Record                                                                      |
+| ------------------------- | --------------------------------------------------- | --------------------------------------------------------------------------- |
+| 18C–18H                   | Complete (PR #16, merged)                           | Environment, Vercel, migration, recovery, monitoring, abuse protection docs |
+| 18I Authentication        | Complete (PR #16; follow-up PR #17)                 | `docs/authentication-production.md`                                         |
+| 18J Storage               | Complete in PR #18                                  | `docs/storage-production.md`                                                |
+| 18K Security review       | Complete in PR #19                                  | `docs/final-security-review.md`                                             |
+| 18L Release qualification | Documented in PR #19; awaiting green Hosted Quality | `docs/release-qualification.md`                                             |
+| 18M Controlled deployment | Blocked on owner gates G1–G8                        | `docs/release-qualification.md`                                             |
+| 18N Handover              | Complete in PR #19                                  | `docs/production-operations-handover.md`                                    |
 
 ## 18. Security testing, deployment and documentation
 
