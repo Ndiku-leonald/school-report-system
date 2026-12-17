@@ -77,16 +77,31 @@ The release is **qualified** when every row of the Hosted Quality table shows
 SUCCESS. The release is **launchable** only after the owner gates below. The
 code cannot satisfy these; each needs the owner's own action or approval.
 
-| Gate                    | Owner action                                                                                                                                                                               | Status         |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------- |
-| G1 Credential rotation  | Rotate the Supabase database password and revoke the exposed access token (Supabase Dashboard → Database settings / Account → Access tokens)                                               | OPEN — blocker |
-| G2 Vercel project       | Approve creating `school-report-system` in team **leo's projects** (`team_R71kVUr1Hm2iOTG89vTR9j9A`, verified; no project exists yet) with production auto-deploy off and Preview disabled | OPEN           |
-| G3 Environment values   | Enter production secrets in Vercel yourself (`docs/production-environment.md`); never in chat or git                                                                                       | OPEN           |
-| G4 Production migration | Approve the Stage 18E runbook (`docs/production-migration.md` §14) against `fpixtedanpbmjnmzrumo` only                                                                                     | OPEN           |
-| G5 Auth settings        | Site URL/redirect allow-list for the final domain; SMTP (Supabase's built-in mail is rate-limited); MFA/CAPTCHA decisions                                                                  | OPEN           |
-| G6 Backups              | Choose the destination for off-site database and Storage backups (`docs/disaster-recovery.md`)                                                                                             | OPEN           |
-| G7 Domain               | Use the free `*.vercel.app` address or a school domain                                                                                                                                     | OPEN           |
-| G8 First administrator  | Approve creating the first real staff account                                                                                                                                              | OPEN           |
+| Gate                    | Owner action                                                                                                                                                                                                                                                                                                                                            | Status                     |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| G1 Credential rotation  | Rotate the Supabase database password and revoke the exposed access token (Supabase Dashboard → Database settings / Account → Access tokens)                                                                                                                                                                                                            | OPEN — blocker             |
+| G2 Vercel project       | Project `school-report-system` (`prj_zBDT66FTEh25Bo0D8wdX7r3sj5gH`) created in **leo's projects**; Ignored Build Step stops all builds. **To fix:** production branch is `fix/stage-18-review-findings` (must be `main`); Node 26.x (CI uses 24.x); Preview deployments not disabled                                                                    | PARTIAL                    |
+| G3 Environment values   | Owner reports values entered. Not readable by the review connector (403); the production build's environment validation will confirm them on first deploy                                                                                                                                                                                               | ENTERED — verify at deploy |
+| G4 Production migration | Applied 2026-12-17 by the owner via `supabase db push` to `fpixtedanpbmjnmzrumo` (link file verified). Verified: migrations 01–40 recorded; 51/51 tables RLS enabled and forced; SELECT-only grants to `authenticated`; no definer without `search_path`; both buckets private with expected limits; 4 photo policies; 0 users/schools/students/objects | DONE                       |
+| G5 Auth settings        | **Public sign-up is ON in production** (`disable_signup: false`); must be off. Site URL/redirects for `https://school-report-system-ten.vercel.app`, SMTP, MFA still to configure; CAPTCHA stays off (not implemented in the app)                                                                                                                       | OPEN                       |
+| G6 Backups              | Destination decided: Cloudflare R2 (encrypted before upload). Backup job not yet set up                                                                                                                                                                                                                                                                 | DECIDED                    |
+| G7 Domain               | `https://school-report-system-ten.vercel.app` (free Vercel address) for launch                                                                                                                                                                                                                                                                          | DECIDED                    |
+| G8 First administrator  | Approve creating the first real staff account                                                                                                                                                                                                                                                                                                           | OPEN                       |
+
+### Production database findings (2026-12-17)
+
+- **S-L1 (LOW):** Migration 40 drops and recreates
+  `public.list_promotion_recommendations` without revoking the default
+  `PUBLIC` execute grant, so `anon` can call it (Supabase security advisor).
+  Verified harmless: an anonymous call raises `PROMOTION_FORBIDDEN` from
+  `internal.require_promotion_reader()`, so no data is returned. Fix is a
+  one-statement Migration 41 (`revoke all ... from public, anon; grant execute
+... to authenticated`) plus a pgTAP check. **Requires owner approval** before
+  Migration 41 is created.
+- Advisor warnings for 152 `authenticated`-executable SECURITY DEFINER
+  functions are by design (RPC architecture with in-function authorization).
+  INFO-level unindexed foreign keys (85) and unused indexes (82) are
+  acceptable at school scale.
 
 None of these costs money on the current Free/Hobby plans unless the owner
 chooses a paid option (custom SMTP, domain, backup storage).
