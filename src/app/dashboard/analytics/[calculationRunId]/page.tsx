@@ -109,9 +109,9 @@ export default async function AnalyticsGradePage({
     return (
       <div className="space-y-6">
         <PageHeader
-          eyebrow="Stage 16 · analytics unavailable"
+          eyebrow="Analytics unavailable"
           title="Calculation is not current"
-          description="This scope is no longer the current authoritative Stage 11 result."
+          description="These results are out of date because marks changed after they were calculated."
         />
         <Alert title="Analytics unavailable" variant="warning">
           The latest calculated results no longer match the current locked
@@ -159,7 +159,7 @@ export default async function AnalyticsGradePage({
       <PageHeader
         eyebrow={`${grade.academic_year_name} · ${grade.term_name} · ${grade.grade_name}`}
         title="Grade analytics"
-        description="Read-only metrics from the current authoritative Stage 11 calculation. This view reports results and attention indicators only."
+        description="Read-only figures from the latest calculated results, with students who may need attention."
         actions={
           <div className="flex flex-wrap gap-2">
             <Badge variant="success">Current authoritative</Badge>
@@ -297,8 +297,8 @@ export default async function AnalyticsGradePage({
             Subject performance
           </h2>
           <p className="text-muted-foreground mt-1 text-sm">
-            Pass rate comes from Stage 11 is_pass output; exempted and
-            incomplete subjects are not treated as failures.
+            Pass rate uses the grades marked as passing in your grading scale.
+            Exempted and incomplete subjects are not counted as failures.
           </p>
         </div>
         <div className="border-border overflow-x-auto rounded-xl border">
@@ -375,8 +375,8 @@ export default async function AnalyticsGradePage({
                   Top students
                 </h2>
                 <p className="text-muted-foreground mt-1 text-xs">
-                  Stage 11 grade-level positions; ties crossing the cutoff
-                  remain visible.
+                  Positions across the whole class level. Students tied at the
+                  cutoff are all shown.
                 </p>
               </div>
               <a

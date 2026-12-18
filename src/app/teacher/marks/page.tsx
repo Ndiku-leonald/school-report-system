@@ -32,7 +32,7 @@ export default async function TeacherMarksPage({
       <PageHeader
         eyebrow="Selected membership"
         title="Marks entry"
-        description="Open a DRAFT mark sheet for a current subject assignment. Entry is available only while its term is in MARKS_ENTRY."
+        description="Open the mark sheet for a class and subject you teach. Marks can be entered only while the term is open for marks entry."
         actions={<Badge variant="info">Draft only</Badge>}
       />
       {query.error ? (

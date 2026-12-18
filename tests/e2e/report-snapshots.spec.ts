@@ -637,7 +637,7 @@ test.describe.serial("report snapshots dedicated browser verification", () => {
     await expect(
       page.getByRole("heading", { name: "Reports", exact: true }),
     ).toBeVisible();
-    await expect(page.getByText("Immutable report snapshots")).toBeVisible();
+    await expect(page.getByText("Report cards", { exact: true })).toBeVisible();
   });
 
   test("3. authorized detail exposes the exact PDF download control", async ({

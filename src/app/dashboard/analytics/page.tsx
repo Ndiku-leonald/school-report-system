@@ -60,13 +60,13 @@ export default async function AnalyticsLandingPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Stage 16 · selected-school analytics"
+        eyebrow="School analytics"
         title="Academic analytics"
-        description="A read-only view of authoritative, locked Stage 11 results. Every metric below declares its population and excludes stale calculation scopes."
+        description="A read-only view of locked term results. Each figure says which students it covers, and out-of-date results are left out."
         actions={
           <Badge variant="info">
             <ShieldCheck aria-hidden="true" className="mr-1 size-3.5" />
-            ANALYTICS_VIEW
+            View access
           </Badge>
         }
       />
@@ -193,9 +193,10 @@ export default async function AnalyticsLandingPage({
             ))}
           </div>
           <p className="text-muted-foreground text-xs">
-            Mean overall average is the arithmetic mean of non-null Stage 11
-            overall averages; its denominator is shown above. Completion uses
-            Stage 11 is_complete.
+            The mean overall average is the average of the students who have an
+            overall average; the number of students counted is shown above. A
+            student counts as complete when all of their subject results are
+            complete.
           </p>
           <div className="border-border overflow-x-auto rounded-xl border">
             <table className="w-full min-w-[720px] text-left text-sm">
@@ -268,8 +269,8 @@ export default async function AnalyticsLandingPage({
               Calculation scopes
             </h2>
             <p className="text-muted-foreground mt-1 text-sm">
-              Currentness is checked against the latest locked source sheets and
-              the Stage 11 input checksum.
+              Results are out of date if any locked mark sheet changed after
+              they were calculated.
             </p>
           </div>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
@@ -332,9 +333,8 @@ export default async function AnalyticsLandingPage({
       ) : null}
 
       <p className="text-muted-foreground text-xs">
-        Selected membership remains authoritative. Changing schools, suspending
-        membership, disabling a school, or revoking ANALYTICS_VIEW takes effect
-        on the next request.
+        If your access to this school or to analytics is removed, it takes
+        effect the next time a page loads.
       </p>
     </div>
   );
