@@ -874,18 +874,20 @@ test.describe.serial("report snapshots dedicated browser verification", () => {
       new RegExp(`-v${version}\\.pdf$`),
     );
   });
-  test("41. publication remains unavailable", async ({ page }) => {
+  test("41. preview explains that parents see only published reports", async ({
+    page,
+  }) => {
     await openGeneratedReport(page);
     await expect(
-      page.getByText(/Publication and parent access are unavailable/),
+      page.getByText(/Parents see this report only after it is published/),
     ).toBeVisible();
+    await expect(
+      page.getByText(/Publication and parent access are unavailable/i),
+    ).toHaveCount(0);
   });
   test("42. parent access is not presented", async ({ page }) => {
     await openGeneratedReport(page);
     await expect(page.getByText(/student access credentials/i)).toHaveCount(0);
-    await expect(
-      page.getByText(/parent access are unavailable/i),
-    ).toBeVisible();
   });
 
   test("43. ungenerated run exposes readiness and a missing report count", async ({
@@ -1043,7 +1045,7 @@ test.describe.serial("report snapshots dedicated browser verification", () => {
       page.getByText(/PDF is available to authorized staff/),
     ).toBeVisible();
     await expect(
-      page.getByText(/Publication and parent access are unavailable/),
+      page.getByText(/Parents see this report only after it is published/),
     ).toBeVisible();
     await expect(page.locator("main").getByText(/promotion/i)).toHaveCount(0);
   });
