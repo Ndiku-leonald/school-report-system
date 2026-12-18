@@ -28,7 +28,7 @@ export default async function ResultCalculationRunPage({
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Immutable calculation run"
+        eyebrow="Saved calculation"
         title={`${run.term_name} · ${run.grade_name}`}
         description={`Version ${run.version} calculated ${new Date(run.created_at).toLocaleString()}.`}
         actions={
@@ -237,8 +237,8 @@ export default async function ResultCalculationRunPage({
             Grade-wide subject performance
           </h2>
           <p className="text-muted-foreground text-sm">
-            All classes in this calculation scope, preserved as immutable
-            academic summaries.
+            All classes in this class level. These figures are saved and do not
+            change.
           </p>
         </div>
         <div className="border-border overflow-x-auto rounded-xl border">

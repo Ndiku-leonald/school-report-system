@@ -61,7 +61,7 @@ export default async function ParentPortalPage() {
             </div>
           ) : (
             <p className="text-muted-foreground text-sm">
-              No published report artifact is currently available.
+              No report card has been published yet. Please check again later.
             </p>
           )}
         </CardContent>

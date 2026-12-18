@@ -17,7 +17,7 @@ export default async function EditClassTeacherAssignmentPage({
       <PageHeader
         eyebrow="Class teacher"
         title="Edit assignment dates"
-        description="Teacher, class, term and designation remain immutable; use replacement for a new primary."
+        description="The teacher, class, term and role cannot be changed here. To change the main class teacher, add a replacement instead."
       />
       <Card>
         <CardContent className="pt-6">

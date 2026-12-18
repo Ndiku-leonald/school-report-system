@@ -21,7 +21,7 @@ export default async function GradingPage() {
       <PageHeader
         eyebrow="0–100 coverage"
         title="Grading scales"
-        description="Edit grading bands through structured controls, verify coverage, and preserve immutable historical versions."
+        description="Edit grade bands, check they cover every score, and keep earlier versions unchanged."
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <ConfigurationList

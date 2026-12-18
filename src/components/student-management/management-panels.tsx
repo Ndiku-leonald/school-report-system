@@ -828,8 +828,8 @@ export function PhotoForm({ student }: { student: StudentDetail }) {
           className="text-primary size-4 shrink-0"
         />
         <p>
-          Stored in a private, school-and-student-scoped path. The database
-          stores only the object path, never a public URL.
+          Photos are stored privately and are never shared through a public
+          link.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

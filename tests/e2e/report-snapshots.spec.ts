@@ -823,7 +823,7 @@ test.describe.serial("report snapshots dedicated browser verification", () => {
     await page.getByRole("link", { name: /Report v2/ }).click();
     await page.waitForURL(/dashboard\/reports\//);
     await expect(
-      page.getByText("Attendance unavailable for this snapshot."),
+      page.getByText("Attendance was not recorded for this report."),
     ).toBeVisible();
   });
   test("36. missing comments are explicit", async ({ page }) => {
@@ -831,7 +831,7 @@ test.describe.serial("report snapshots dedicated browser verification", () => {
     await page.getByRole("link", { name: /Report v2/ }).click();
     await page.waitForURL(/dashboard\/reports\//);
     await expect(
-      page.getByText("Comments unavailable for this snapshot."),
+      page.getByText("Comments were not recorded for this report."),
     ).toBeVisible();
   });
   test("37. detail page displays report history", async ({ page }) => {

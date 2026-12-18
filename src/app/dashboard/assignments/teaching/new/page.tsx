@@ -68,7 +68,7 @@ export default async function NewTeachingAssignmentPage({
       <PageHeader
         eyebrow="Teacher assignments"
         title="Assign a subject teacher"
-        description="Choose the academic scope first, then select a staff membership with a live subject-teacher role."
+        description="Choose the term, class and subject first, then pick a staff member who has the subject teacher role."
       />
       <Card>
         <CardHeader>

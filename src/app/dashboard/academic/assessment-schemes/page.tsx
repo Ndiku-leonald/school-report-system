@@ -25,7 +25,7 @@ export default async function AssessmentSchemesPage() {
       <PageHeader
         eyebrow="Version protected"
         title="Assessment schemes"
-        description="Review structured assessment-component weights and immutable historical versions. Marks entry is intentionally outside this module."
+        description="Review how much each assessment counts towards a subject, and earlier versions. Marks are entered by teachers in their own workspace."
       />
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_24rem]">
         <ConfigurationList

@@ -80,9 +80,7 @@ export function ReportPublicationControls({
           >
             {descriptor.status}
           </Badge>
-          <span className="text-muted-foreground text-sm">
-            Private PDF artifact
-          </span>
+          <span className="text-muted-foreground text-sm">Published PDF</span>
           <Badge variant={descriptor.has_artifact ? "success" : "warning"}>
             {descriptor.has_artifact ? "Stored" : "Not generated"}
           </Badge>
@@ -205,7 +203,8 @@ export function ReportPublicationControls({
               Withdraw publication
             </h3>
             <p className="text-muted-foreground text-sm">
-              The stored artifact and history will be retained.
+              Parents will no longer see this report. The PDF and its history
+              are kept.
             </p>
             <Label htmlFor="withdrawal-reason">Reason</Label>
             <Input

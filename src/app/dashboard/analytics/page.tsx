@@ -255,9 +255,9 @@ export default async function AnalyticsLandingPage({
             className="text-muted-foreground mx-auto size-8"
             aria-hidden="true"
           />
-          <h2 className="mt-3 text-lg font-bold">No analytics scope</h2>
+          <h2 className="mt-3 text-lg font-bold">No results to analyse yet</h2>
           <p className="text-muted-foreground mt-2 text-sm">
-            No term and grade context is available for the selected school.
+            Analytics appear after results have been calculated for a term.
           </p>
         </section>
       )}
@@ -316,13 +316,13 @@ export default async function AnalyticsLandingPage({
                       className="text-primary inline-flex font-semibold hover:underline"
                       href={`/dashboard/analytics/${scope.current_run_id}`}
                     >
-                      Review authoritative run →
+                      View analytics →
                     </Link>
                   ) : (
                     <p className="text-muted-foreground text-sm">
                       {scope.readiness_state === "STALE_RUN"
-                        ? "Recalculate results before reviewing this scope."
-                        : "Complete the results calculation workflow before reviewing this scope."}
+                        ? "These results are out of date. Recalculate them first."
+                        : "Calculate results for this class level first."}
                     </p>
                   )}
                 </CardContent>

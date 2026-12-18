@@ -11,7 +11,7 @@ export default async function ClassSectionsPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Year and grade scoped"
+        eyebrow="By year and class level"
         title="Class sections"
         description="Review class sections while preserving the year and grade context used by historical records."
       />

@@ -31,7 +31,7 @@ export default async function PromotionPage({
   if (!selected)
     return (
       <Alert title="Promotion unavailable">
-        No academic scope is available for the selected school.
+        No terms or classes are set up for this school yet.
       </Alert>
     );
   const validScope = selected.readiness_state === "CURRENT";

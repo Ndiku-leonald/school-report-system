@@ -17,7 +17,7 @@ export default async function EditTeachingAssignmentPage({
       <PageHeader
         eyebrow="Subject teacher"
         title="Edit assignment dates"
-        description="Identity is immutable. Safe date corrections use optimistic concurrency and preserve academic dependencies."
+        description="The teacher, class and subject cannot be changed here. You can correct the start and end dates."
       />
       <Card>
         <CardContent className="pt-6">

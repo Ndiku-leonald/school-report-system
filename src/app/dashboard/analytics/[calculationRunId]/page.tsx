@@ -80,7 +80,7 @@ function Distribution({
             {type === "AGGREGATE_CLASSIFICATION" &&
             !metadata?.classification_scale_present
               ? "No classification scale. Classifications are not invented."
-              : "No graded learners in this population."}
+              : "No graded learners in this group."}
           </p>
         )}
         {type === "OVERALL_GRADE" ? (
@@ -115,7 +115,7 @@ export default async function AnalyticsGradePage({
         />
         <Alert title="Analytics unavailable" variant="warning">
           The latest calculated results no longer match the current locked
-          academic source. Recalculate results before reviewing this scope.
+          academic source. Recalculate results before reviewing them.
         </Alert>
         <Link
           href="/dashboard/results"
@@ -176,7 +176,7 @@ export default async function AnalyticsGradePage({
       </Alert>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {[
-          ["Learners", grade.analytics_population, "authoritative result rows"],
+          ["Learners", grade.analytics_population, "students with results"],
           [
             "Complete",
             grade.complete_count,
@@ -451,7 +451,7 @@ export default async function AnalyticsGradePage({
                 ))
               ) : (
                 <p className="text-muted-foreground text-sm">
-                  No factual subject concerns in this scope.
+                  No subject concerns for this class level.
                 </p>
               )}
             </div>

@@ -94,8 +94,8 @@ export default async function ParentReportPage({
         </div>
       </div>
       <Alert title="Private school record">
-        This page contains the published report snapshot selected by the school.
-        It is not regenerated from live marks.
+        This is the report card the school published. It is a saved copy and is
+        not regenerated from live marks.
       </Alert>
       {Object.entries(data).map(([section, value]) =>
         section === "student" || section === "academic_period" ? null : (

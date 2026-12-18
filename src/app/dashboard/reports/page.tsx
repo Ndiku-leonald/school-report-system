@@ -41,8 +41,7 @@ export default async function ReportsPage() {
             Report preparation
           </h2>
           <p className="text-muted-foreground text-sm">
-            Only authoritative calculation runs for the selected school are
-            shown.
+            Only the latest calculated results for this school are shown.
           </p>
         </div>
         {readiness.length ? (
@@ -56,12 +55,9 @@ export default async function ReportsPage() {
         ) : (
           <Card>
             <CardContent className="py-10 text-center">
-              <p className="font-semibold">
-                No finalized calculation runs yet.
-              </p>
+              <p className="font-semibold">No calculated results yet.</p>
               <p className="text-muted-foreground mt-1 text-sm">
-                Lock marks and calculate results before preparing report
-                snapshots.
+                Lock marks and calculate results before generating report cards.
               </p>
             </CardContent>
           </Card>
@@ -141,7 +137,7 @@ export default async function ReportsPage() {
           <Card>
             <CardContent className="py-10 text-center">
               <p className="text-muted-foreground text-sm">
-                No report snapshots have been generated in this school.
+                No report cards have been generated in this school yet.
               </p>
             </CardContent>
           </Card>

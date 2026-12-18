@@ -64,8 +64,8 @@ export default function ParentLayout({ children }: { children: ReactNode }) {
           </h1>
           <p className="text-muted-foreground mt-4 text-base leading-7">
             Sign in with the one-time access code and PIN issued by the school.
-            Only published report-card artifacts for an eligible student are
-            available here.
+            You will see the report cards the school has published for your
+            child.
           </p>
         </aside>
         <div className="animate-fade-up [animation-delay:120ms]">

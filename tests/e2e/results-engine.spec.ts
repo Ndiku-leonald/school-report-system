@@ -381,7 +381,7 @@ test.describe.serial("results engine dedicated browser verification", () => {
     await page.getByText("Open latest calculation").click();
     await page.waitForURL(/dashboard\/results\/.+/);
     runPath = new URL(page.url()).pathname;
-    await expect(page.getByText("Immutable calculation run")).toBeVisible();
+    await expect(page.getByText("Saved calculation")).toBeVisible();
   });
   test("19. detail page shows run version", async ({ page }) => {
     await expect(page.getByText("Run v1")).toBeVisible();

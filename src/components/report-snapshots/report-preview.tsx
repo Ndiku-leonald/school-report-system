@@ -209,7 +209,7 @@ export function ReportPreview({
               </dl>
             ) : (
               <p className="text-muted-foreground text-sm">
-                Attendance unavailable for this snapshot.
+                Attendance was not recorded for this report.
               </p>
             )}
           </CardContent>
@@ -236,7 +236,7 @@ export function ReportPreview({
               </>
             ) : (
               <p className="text-muted-foreground">
-                Comments unavailable for this snapshot.
+                Comments were not recorded for this report.
               </p>
             )}
           </CardContent>
@@ -247,7 +247,7 @@ export function ReportPreview({
         <CardHeader>
           <CardTitle>Report history</CardTitle>
           <p className="text-muted-foreground text-sm">
-            Previous immutable versions remain available to authorized staff.
+            Earlier versions are kept unchanged and remain available to staff.
           </p>
         </CardHeader>
         <CardContent className="space-y-2">

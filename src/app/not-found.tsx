@@ -17,8 +17,8 @@ export default function NotFound() {
           The requested page is unavailable.
         </h1>
         <p className="text-muted-foreground mt-3 text-sm leading-6">
-          The address may be incorrect, or the module may belong to a later
-          development stage.
+          The address may be mistyped, or the page may have moved. Go back to
+          the home page and try again.
         </p>
         <Link href="/" className={buttonStyles({ className: "mt-6" })}>
           Return home
