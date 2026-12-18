@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { Client } from "pg";
 
 const enabled = process.env.PARENT_PORTAL_E2E === "1";
@@ -21,6 +21,10 @@ type Fixture = {
 
 let db: Client;
 let fixture: Fixture;
+// One real login per worker, reused by tests that only read parent pages.
+// Each real login counts against the 60-per-15-minutes parent rate limit,
+// which every test shares because they all come from one client.
+let sharedSession: Awaited<ReturnType<BrowserContext["storageState"]>>;
 
 function accessHash(value: string) {
   return createHash("sha256")
@@ -43,6 +47,16 @@ async function loggedIn(page: Page) {
   ).toBeVisible();
 }
 
+// Reuse the worker's signed-in session instead of logging in again. Tests
+// about the login itself, the session cookie or sign-out use loggedIn().
+async function signedIn(page: Page) {
+  await page.context().addCookies(sharedSession.cookies);
+  await page.goto("/parent");
+  await expect(
+    page.getByRole("heading", { name: "Published report cards" }),
+  ).toBeVisible();
+}
+
 async function signOut(page: Page) {
   const responsePromise = page.waitForResponse(
     (response) =>
@@ -53,7 +67,9 @@ async function signOut(page: Page) {
   expect((await responsePromise).status()).toBe(303);
 }
 
-test.describe.configure({ mode: "serial" });
+// Tests run in order in one worker, but are independent: a failure retries
+// only that test. (Serial mode re-ran every test, and every login, on retry.)
+test.describe.configure({ mode: "default" });
 
 test.describe("Stage 15 parent portal acceptance", () => {
   test.skip(
@@ -61,7 +77,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
     "requires the local Supabase fixture stack",
   );
 
-  test.beforeAll(async () => {
+  test.beforeAll(async ({ browser }, testInfo) => {
     db = new Client({ connectionString: databaseUrl! });
     await db.connect();
     const result = await db.query<{
@@ -168,6 +184,15 @@ test.describe("Stage 15 parent portal acceptance", () => {
            locked_until=null, updated_at=now()`,
       [fixture.studentId, accessHash(code), pin],
     );
+    const context = await browser.newContext({
+      baseURL: testInfo.project.use.baseURL,
+    });
+    try {
+      await loggedIn(await context.newPage());
+      sharedSession = await context.storageState();
+    } finally {
+      await context.close();
+    }
   });
 
   test.afterAll(async () => {
@@ -246,14 +271,14 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("shows the authorized current report", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(
       page.getByText(`Version ${fixture.currentVersion}`),
     ).toBeVisible();
   });
 
   test("shows the authorized historical report", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(
       page.getByText(`Version ${fixture.historicalVersion}`),
     ).toBeVisible();
@@ -263,21 +288,21 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("marks the latest report Current", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(page.getByText("Current", { exact: true })).toBeVisible();
   });
 
   test("marks the older report as a previous published version", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(
       page.getByText("Previous published version", { exact: true }),
     ).toBeVisible();
   });
 
   test("opens the current report detail", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(
       page.getByRole("heading", { name: fixture.studentName }),
@@ -285,7 +310,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("renders the frozen student identity", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(
       page.getByRole("heading", { name: fixture.studentName }),
@@ -295,7 +320,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("renders the frozen academic period and report version", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(
       page.getByText(
@@ -305,7 +330,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("renders the private school record warning", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(
       page.getByText("Private school record", { exact: true }),
@@ -318,7 +343,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("keeps guardian contact and profile fields out of detail", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     const body = await page.locator("body").innerText();
     expect(body).not.toMatch(/phone|email|date of birth|profile photo/i);
@@ -327,7 +352,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("does not offer preview, regenerate, or public-storage controls", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(
       page.getByRole("link", { name: "Download PDF" }),
@@ -342,7 +367,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("keeps storage paths and public URLs out of rendered HTML", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     const html = await page.content();
     expect(html).not.toMatch(
@@ -351,7 +376,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("downloads the current artifact as a private PDF", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     const response = await page.request.get(
       `/parent/api/reports/${fixture.currentId}/artifact`,
@@ -371,7 +396,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("downloads a published historical artifact", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.historicalId}`);
     const response = await page.request.get(
       `/parent/api/reports/${fixture.historicalId}/artifact`,
@@ -382,19 +407,19 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("denies cross-student detail access", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.otherStudentReportId}`);
     await expect(page.getByText("Page not found")).toBeVisible();
   });
 
   test("denies cross-school detail access", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.otherSchoolReportId}`);
     await expect(page.getByText("Page not found")).toBeVisible();
   });
 
   test("denies cross-student artifact access", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     const response = await page.request.get(
       `/parent/api/reports/${fixture.otherStudentReportId}/artifact`,
     );
@@ -402,7 +427,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("denies cross-school artifact access", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     const response = await page.request.get(
       `/parent/api/reports/${fixture.otherSchoolReportId}/artifact`,
     );
@@ -457,7 +482,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("keeps the protected parent route outside the staff dashboard", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(page.getByRole("link", { name: /dashboard/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Home" })).toBeVisible();
   });
@@ -478,7 +503,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("refreshes a protected list through session revalidation", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.reload();
     await expect(
       page.getByRole("heading", { name: "Published report cards" }),
@@ -486,33 +511,33 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("exposes a detail link for the current report", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(
       page.locator(`a[href="/parent/reports/${fixture.currentId}"]`),
     ).toHaveCount(1);
   });
 
   test("exposes a detail link for the historical report", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(
       page.locator(`a[href="/parent/reports/${fixture.historicalId}"]`),
     ).toHaveCount(1);
   });
 
   test("shows the current badge on the current detail", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(page.getByText("Current", { exact: true })).toBeVisible();
   });
 
   test("shows the superseded badge on historical detail", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.historicalId}`);
     await expect(page.getByText("Superseded", { exact: true })).toBeVisible();
   });
 
   test("renders the report summary snapshot", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(page.getByText("Academic Summary")).toBeVisible();
     const summaryScores = page.getByText("86", { exact: true });
@@ -521,7 +546,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("renders the snapshot comments without live joins", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(page.getByText("Comments")).toBeVisible();
     await expect(page.getByText("Good work")).toBeVisible();
@@ -530,7 +555,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("keeps the list limited to the authorized student identity", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(page.getByText(fixture.studentName)).toHaveCount(0);
     await expect(page.getByText("Published report cards")).toBeVisible();
   });
@@ -538,7 +563,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("rejects malformed report identifiers without a database lookup", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     const response = await page.request.get(
       "/parent/api/reports/not-a-uuid/artifact",
     );
@@ -548,7 +573,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("rejects a protected staff dashboard request with the parent session", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     const response = await page.goto("/dashboard");
     expect(response?.status()).toBe(200);
     await expect(page).not.toHaveURL(/\/dashboard$/);
@@ -591,7 +616,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("does not place a bearer token in the download URL", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     const href = await page
       .getByRole("link", { name: "Download PDF" })
@@ -603,7 +628,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("keeps the historical detail available after the current report exists", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.historicalId}`);
     await expect(
       page.getByText(`Version ${fixture.historicalVersion}`),
@@ -614,7 +639,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("does not expose a public Supabase storage host in the artifact response", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     const response = await page.request.get(
       `/parent/api/reports/${fixture.currentId}/artifact`,
     );
@@ -623,7 +648,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("keeps report identifiers in safe path segments", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(page).toHaveURL(/\/parent$/);
     const links = await page
       .locator('a[href^="/parent/reports/"]')
@@ -648,7 +673,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   });
 
   test("keeps the parent shell free of staff navigation", async ({ page }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await expect(
       page.getByRole("link", { name: /students|reports|settings/i }),
     ).toHaveCount(0);
@@ -682,7 +707,7 @@ test.describe("Stage 15 parent portal acceptance", () => {
   test("keeps the authorized report page free of credential fields", async ({
     page,
   }) => {
-    await loggedIn(page);
+    await signedIn(page);
     await page.goto(`/parent/reports/${fixture.currentId}`);
     await expect(page.getByLabel("Access code")).toHaveCount(0);
     await expect(page.getByLabel("PIN")).toHaveCount(0);
