@@ -64,11 +64,12 @@ already created the record.
 
 | Item              | Expected           | Observed                                   |
 | ----------------- | ------------------ | ------------------------------------------ |
-| Migration count   | 42                 | 42 (all applied in production)             |
+| Migration count   | 43                 | 43 (all applied in production)             |
 | Migration 39 blob | `757b6650…3339`    | `757b6650d0bea38b388480cda19c5d789fc23339` |
 | Migration 40 blob | `4be48719…f807558` | `4be48719d4d0ee0316dca80ff99bcce64f807558` |
 | Migration 41      | Owner-approved fix | `20261217000000_41_…execute_privilege.sql` |
 | Migration 42      | Owner-approved fix | `20261217020000_42_…update_privilege.sql`  |
+| Migration 43      | Owner-approved fix | `20261218000000_43_…lock_order.sql`        |
 
 No schema change was needed by 18I–18K.
 
@@ -108,6 +109,14 @@ code cannot satisfy these; each needs the owner's own action or approval.
   reject the save. Owner approved on 2026-12-17; fixed by Migration 42, a
   column-level `UPDATE (name, address, phone, email)` grant, with
   `supabase/tests/database/school_profile_privileges.test.sql`. Applied to production and verified.
+- **S-L3 (LOW):** a parent login and a guardian report-access change for the
+  same student deadlocked: the login locked guardian rows and then the student
+  row, while the guardian update locks the student row first. Postgres
+  cancelled one side after 1 second and the call was retried, so data stayed
+  correct, but the parent-portal race test failed intermittently in CI. Owner
+  approved on 2026-12-18; fixed by Migration 43, which makes
+  `verify_parent_access` lock the student row before the guardian rows. Locally
+  the race suite went from 15 deadlocks in 15 runs to 0 in 15.
 - Advisor warnings for 152 `authenticated`-executable SECURITY DEFINER
   functions are by design (RPC architecture with in-function authorization).
   INFO-level unindexed foreign keys (85) and unused indexes (82) are
