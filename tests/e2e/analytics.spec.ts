@@ -1104,7 +1104,7 @@ test.describe
         .getByText("NO RUN", { exact: true }),
     ).toBeVisible();
     await expect(
-      page.getByText(/Complete the results calculation workflow/),
+      page.getByText("Calculate results for this class level first."),
     ).toBeVisible();
   });
   test("60. stale run shows unavailable state without recalculation", async ({
