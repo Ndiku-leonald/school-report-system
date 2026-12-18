@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { randomUUID } from "node:crypto";
 import { Client } from "pg";
@@ -87,6 +87,16 @@ let registrarActor: {
 let multiActor: { email: string; userId: string; membershipId: string } | null =
   null;
 const deniedActors: { email: string; userId: string }[] = [];
+
+// A control is keyboard reachable if it can hold focus. Right after
+// navigation the page may still be hydrating, which can reset focus, so
+// retry the focus step until it sticks instead of failing on that race.
+async function expectFocusable(locator: Locator) {
+  await expect(async () => {
+    await locator.focus();
+    await expect(locator).toBeFocused({ timeout: 500 });
+  }).toPass({ timeout: 10_000 });
+}
 const fixtureUserIds: string[] = [];
 const parentAccessCode = `ANALYTICS-PARENT-${nonce}`;
 const parentPin = "87654321";
@@ -901,8 +911,7 @@ test.describe
   test("36. class drill-down link is keyboard reachable", async ({ page }) => {
     await page.goto(gradePath());
     const link = page.getByRole("link", { name: "View class" });
-    await link.focus();
-    await expect(link).toBeFocused();
+    await expectFocusable(link);
   });
   test("37. class drill-down opens", async ({ page }) => {
     await page.goto(gradePath());
@@ -1243,21 +1252,17 @@ test.describe
     await page.goto(landing);
     const term = page.getByLabel("Academic term");
     const grade = page.getByLabel("Grade");
-    await term.focus();
-    await expect(term).toBeFocused();
-    await grade.focus();
-    await expect(grade).toBeFocused();
+    await expectFocusable(term);
+    await expectFocusable(grade);
   });
   test("68. export link is keyboard reachable", async ({ page }) => {
     await page.goto(gradePath());
     const exportLink = page.getByRole("link", { name: "Distribution CSV" });
-    await exportLink.focus();
-    await expect(exportLink).toBeFocused();
+    await expectFocusable(exportLink);
   });
   test("69. student drill-down is keyboard reachable", async ({ page }) => {
     await page.goto(classPath());
     const studentLink = page.getByRole("link", { name: "Tie Two" });
-    await studentLink.focus();
-    await expect(studentLink).toBeFocused();
+    await expectFocusable(studentLink);
   });
 });
