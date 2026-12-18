@@ -679,7 +679,7 @@ test.describe.serial("Stage 17 promotion browser acceptance", () => {
       async (page) => {
         await page.goto("/dashboard/promotion");
         await expect(
-          page.getByText("PROMOTION_VIEW", { exact: true }),
+          page.getByText("View access", { exact: true }),
         ).toBeVisible();
       },
     ],

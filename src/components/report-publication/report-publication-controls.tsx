@@ -171,8 +171,8 @@ export function ReportPublicationControls({
               Confirm publication
             </h3>
             <p className="text-muted-foreground text-sm">
-              Publishing makes this reviewed report eligible for future Stage 15
-              parent access. Parent access is not created now.
+              Publishing makes this reviewed report visible to the
+              student&apos;s parents in the parent portal.
             </p>
             <div className="flex gap-3">
               <Button
@@ -253,8 +253,8 @@ export function ReportPublicationControls({
           </Alert>
         ) : null}
         <p className="text-muted-foreground text-xs">
-          Stored artifacts are private, checksum-verified, and distinct from the
-          on-demand Stage 13 preview PDF.
+          The published PDF is stored privately and checked for tampering. It is
+          separate from the preview PDF that staff can download.
         </p>
       </CardContent>
     </Card>

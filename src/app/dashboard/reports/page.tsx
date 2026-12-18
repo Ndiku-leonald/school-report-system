@@ -28,10 +28,9 @@ export default async function ReportsPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Immutable report snapshots"
+        eyebrow="Report cards"
         title="Reports"
-        description="Prepare student-specific HTML report snapshots from locked Stage 11 results. Every generated version preserves its source data for later rendering."
-        actions={<Badge variant="info">Stage 12 · no PDF</Badge>}
+        description="Generate report cards from locked term results. Each version is saved exactly as generated, so it never changes later."
       />
       <section className="space-y-4" aria-labelledby="preparation-heading">
         <div>

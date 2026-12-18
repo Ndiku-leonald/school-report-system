@@ -20,18 +20,18 @@ const workspaceAreas = [
   },
   {
     title: "Assigned subjects",
-    description: "Subject access follows effective-dated teacher assignments.",
+    description: "The subjects you teach in each class.",
     icon: BookOpen,
   },
   {
     title: "Marks awaiting completion",
-    description:
-      "Open current subject assignments and save DRAFT component marks.",
+    description: "Open a mark sheet, enter marks and save your work as you go.",
     icon: ListChecks,
   },
   {
     title: "Submitted marks",
-    description: "Submission status will appear after workflow implementation.",
+    description:
+      "Submit a complete sheet for review. If a reviewer returns it, you will see the reason.",
     icon: ClipboardCheck,
   },
 ];
@@ -40,9 +40,9 @@ export default function TeacherPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Authenticated workspace"
+        eyebrow="Teacher"
         title="Teacher workspace"
-        description="A focused area for assigned classes, subjects and secure DRAFT marks entry."
+        description="Your classes, your subjects and the marks you need to enter."
         actions={
           <Link className={buttonStyles()} href="/teacher/assignments">
             View my assignments
@@ -73,8 +73,8 @@ export default function TeacherPage() {
 
       <EmptyState
         icon={ClipboardCheck}
-        title="Workflow submission is not active"
-        description="DRAFT marks entry is available now. Submission, review, approval and locking remain reserved for Stage 10."
+        title="How marks are approved"
+        description="Enter marks and save them as a draft. When a sheet is complete, submit it for review. A reviewer either approves it or returns it to you with a reason to correct. Approved marks are then locked so they cannot change."
       />
     </div>
   );

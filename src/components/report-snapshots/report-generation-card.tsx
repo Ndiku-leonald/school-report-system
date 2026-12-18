@@ -87,9 +87,9 @@ export function ReportGenerationCard({
         <p className="text-muted-foreground mt-4 text-xs">
           {readiness.ready
             ? complete
-              ? "Every student already has an immutable snapshot for this calculation run."
-              : "Locked Stage 11 results are ready for immutable report snapshot generation."
-            : "This calculation run is not ready for snapshot generation."}
+              ? "Every student already has a report card for these results."
+              : "Locked results are ready. You can generate report cards now."
+            : "These results are not ready for report cards yet."}
         </p>
         {result ? (
           <Alert

@@ -116,8 +116,8 @@ export function CalculationForm({
         </Button>
       ) : (
         <p className="text-muted-foreground text-sm">
-          Read-only schoolwide access. A user with REPORTS_GENERATE can
-          calculate this grade.
+          You can view these results but not calculate them. Ask a head teacher
+          or registrar to calculate this class.
         </p>
       )}
       {result ? (

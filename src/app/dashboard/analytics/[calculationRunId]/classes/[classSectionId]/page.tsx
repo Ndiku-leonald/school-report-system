@@ -47,9 +47,9 @@ export default async function AnalyticsClassPage({
   return (
     <div className="space-y-7">
       <PageHeader
-        eyebrow="Class analytics · current authoritative run"
+        eyebrow="Class analytics · latest results"
         title={summary.class_name}
-        description="Class-level academic performance derived from immutable Stage 11 subject and student results."
+        description="How this class performed, based on its locked subject and student results."
         actions={<Badge variant="success">Read-only</Badge>}
       />
       <Alert title="Academic attention" variant="info">

@@ -88,8 +88,8 @@ export default async function AnalyticsStudentPage({
             Subject results
           </h2>
           <p className="text-muted-foreground text-sm">
-            Stage 11 status semantics are preserved: COMPLETE, INCOMPLETE, and
-            EXEMPTED. Exemption is not failure.
+            Each subject is marked Complete, Incomplete or Exempted. An exempted
+            subject is not a failure.
           </p>
         </div>
         <div className="border-border overflow-x-auto rounded-xl border">

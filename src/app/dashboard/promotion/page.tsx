@@ -57,10 +57,10 @@ export default async function PromotionPage({
   return (
     <div className="space-y-6">
       <PageHeader
-        eyebrow="Stage 17 · secure promotion"
+        eyebrow="Secure promotion"
         title="Promotion and progression"
         description="Recommendations are evidence-backed and never become final decisions automatically."
-        actions={<Badge variant="info">PROMOTION_VIEW</Badge>}
+        actions={<Badge variant="info">View access</Badge>}
       />
       <Card>
         <CardContent className="pt-5">
@@ -160,7 +160,7 @@ export default async function PromotionPage({
               .
             </>
           ) : (
-            "Authoritative results are missing or stale. Resolve this in the results workflow; Stage 17 never recalculates automatically."
+            "Results for this class are missing or out of date. Recalculate them on the Results page first; promotion never recalculates results by itself."
           )}
         </Alert>
       ) : (

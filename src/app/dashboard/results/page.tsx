@@ -36,9 +36,9 @@ export default async function ResultsDashboardPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="Stage 11 · locked academic values"
+        eyebrow="Locked marks"
         title="Results calculations"
-        description="Calculate immutable term-and-grade results from the latest locked mark-sheet revisions. This workspace does not publish reports or make promotion decisions."
+        description="Calculate term results for each class from approved, locked marks. Calculating results does not publish report cards or decide promotions."
         actions={
           <Badge variant={canCalculate ? "success" : "info"}>
             {canCalculate ? "Calculation access" : "Read-only review"}

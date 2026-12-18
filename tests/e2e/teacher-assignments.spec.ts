@@ -373,12 +373,11 @@ test.describe.serial("teacher assignments", () => {
     await expect(page.locator("body")).not.toContainText("@example.invalid");
     await expect(page.locator("body")).not.toContainText("Phone");
   });
-  test("20. Stage 10 submission is not active", async ({ page }) => {
+  test("20. teacher home explains how marks are approved", async ({ page }) => {
     await login(page, "subject");
     await page.goto("/teacher");
-    await expect(
-      page.getByText("Workflow submission is not active"),
-    ).toBeVisible();
+    await expect(page.getByText("How marks are approved")).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/Stage \d+/);
     await expect(page.getByRole("link", { name: /submit marks/i })).toHaveCount(
       0,
     );
