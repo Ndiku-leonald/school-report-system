@@ -274,8 +274,8 @@ export function ReportPreview({
         </CardContent>
       </Card>
       <p className="text-muted-foreground text-xs">
-        PDF is available to authorized staff. Publication and parent access are
-        unavailable.
+        PDF is available to authorized staff. Parents see this report only after
+        it is published.
       </p>
     </div>
   );
