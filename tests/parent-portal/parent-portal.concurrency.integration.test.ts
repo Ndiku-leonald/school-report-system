@@ -39,7 +39,9 @@ const ids = Object.fromEntries(
     "credential",
   ].map((key) => [key, randomUUID()]),
 ) as Record<string, string>;
-const accessCode = "STAGE15-CONCURRENT-ACCESS";
+// Unique per run so the suite can be repeated against one local database.
+const runId = randomUUID().slice(0, 8).toUpperCase();
+const accessCode = `STAGE15-CONCURRENT-${runId}`;
 const pin = "12345678";
 const staffPassword = "stage15-concurrency-synthetic-password";
 const waitTimeoutMs = 8_000;
@@ -234,8 +236,8 @@ describe
     beforeAll(async () => {
       await db!.connect();
       await db!.query(
-        `insert into public.schools(id,name,slug,school_code) values($1,'Concurrency School',$2,'C15')`,
-        [ids.school, `concurrency-${randomUUID()}`],
+        `insert into public.schools(id,name,slug,school_code) values($1,'Concurrency School',$2,$3)`,
+        [ids.school, `concurrency-${randomUUID()}`, `C15-${runId}`],
       );
       await db!.query(
         `insert into public.academic_years(id,school_id,name,starts_on,ends_on,status) values($1,$2,'2026','${fixtureDate("2026-01-01")}','${fixtureDate("2026-12-31")}','ACTIVE')`,
