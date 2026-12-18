@@ -4,6 +4,7 @@ import {
   contentDisposition,
   safeReportFilename,
 } from "../src/lib/report-pdf/format";
+import { hasActivePdfContent } from "../src/lib/report-pdf/passive-check";
 import { renderReportCardPdf } from "../src/lib/report-pdf/render";
 
 import {
@@ -22,10 +23,7 @@ async function main() {
     0,
     "same snapshot must render byte-identically",
   );
-  assert.doesNotMatch(
-    pdf.toString("latin1"),
-    /\/(?:JavaScript|JS|Launch|OpenAction|URI)\b/i,
-  );
+  assert.equal(hasActivePdfContent(pdf), false);
 
   for (const fixture of [
     reportPdfLongCommentFixture,

@@ -28,7 +28,7 @@ The document is A4 portrait with a grayscale-safe black/white table and
 section hierarchy. It includes learner identity, class placement, academic
 summary, frozen class and grade-level positions, frozen subjects, attendance,
 comments, signatories, next term, the snapshot, calculation input, and
-calculation output fingerprints, and layout version `report-card-a4-v2`.
+calculation output fingerprints, and layout version `report-card-a4-v3`.
 Guardian contacts, date of birth, publication/official labels, parent access
 controls, and mutable storage assets are excluded. Gender is also omitted as a
 privacy-minimized presentation choice; these values remain in Stage 12 data.

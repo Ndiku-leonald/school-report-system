@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
+import { pdfStructure } from "../../src/lib/report-pdf/passive-check";
 import { renderReportCardPdf } from "../../src/lib/report-pdf/render";
 import { reportSnapshotDataSchema } from "../../src/lib/report-snapshots/schemas";
 import type {
@@ -166,15 +167,15 @@ describe("Stage 13 signed-in PDF integration acceptance", () => {
     ).toBe(0));
   it("21. does not emit JavaScript actions", async () =>
     expect(
-      (await renderReportCardPdf({ report, subjects })).toString("latin1"),
+      pdfStructure(await renderReportCardPdf({ report, subjects })),
     ).not.toMatch(/\/(?:JavaScript|JS)\b/i));
   it("22. does not emit launch actions", async () =>
     expect(
-      (await renderReportCardPdf({ report, subjects })).toString("latin1"),
+      pdfStructure(await renderReportCardPdf({ report, subjects })),
     ).not.toMatch(/\/Launch\b/i));
   it("23. does not emit URI actions", async () =>
     expect(
-      (await renderReportCardPdf({ report, subjects })).toString("latin1"),
+      pdfStructure(await renderReportCardPdf({ report, subjects })),
     ).not.toMatch(/\/URI\b/i));
   it("24. keeps the signed-in client scoped to the selected school", async () =>
     expect(

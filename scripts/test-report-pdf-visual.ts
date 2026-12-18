@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { hasActivePdfContent } from "../src/lib/report-pdf/passive-check";
 import { renderReportCardPdf } from "../src/lib/report-pdf/render";
 import {
   reportPdfFixture,
@@ -91,7 +92,7 @@ async function main() {
     "Snapshot fingerprint",
     "Calculation input SHA-256",
     "Calculation output SHA-256",
-    "Layout: report-card-a4-v2",
+    "Layout: report-card-a4-v3",
     "Report version 2",
   ]) {
     if (!normalizedExtracted.includes(expected))
@@ -117,11 +118,7 @@ async function main() {
       },
     },
   });
-  if (
-    /\/(?:JavaScript|JS|Launch|OpenAction|URI)\b/i.test(
-      malicious.toString("latin1"),
-    )
-  )
+  if (hasActivePdfContent(malicious))
     throw new Error("malicious report text created a PDF action");
 
   const stressFixtures = [
