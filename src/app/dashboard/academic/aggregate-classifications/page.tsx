@@ -16,7 +16,7 @@ export default async function AggregateClassificationsPage() {
       <PageHeader
         eyebrow="Optional aggregate mapping"
         title="Aggregate classifications"
-        description="Configure versioned school-scoped aggregate labels such as divisions without hard-coding their ranges into the calculation engine."
+        description="Set the labels for aggregate ranges, such as divisions. Each change is saved as a new version."
         actions={
           <Badge variant={configuration.canManage ? "success" : "info"}>
             {configuration.canManage ? "Management access" : "View access"}
@@ -70,8 +70,8 @@ export default async function AggregateClassificationsPage() {
                   ))}
                 </ul>
                 <p className="text-muted-foreground mt-3 text-xs">
-                  Draft editing and activation use narrow audited RPCs; active
-                  and retired versions remain immutable.
+                  Only drafts can be edited. Active and retired versions are
+                  kept unchanged, and every change is recorded in the audit log.
                 </p>
                 <ClassificationScaleActions
                   scale={scale}

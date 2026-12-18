@@ -286,8 +286,8 @@ export default async function StudentDetailPage({
               <div className="flex items-start gap-2">
                 <Shield aria-hidden="true" className="mt-1 size-4 shrink-0" />
                 <p>
-                  Assignment-scoped access intentionally excludes guardian IDs,
-                  contacts and report-access flags.
+                  Your access covers only the classes you teach, so guardian
+                  details, contacts and parent access settings are hidden.
                 </p>
               </div>
             </Alert>

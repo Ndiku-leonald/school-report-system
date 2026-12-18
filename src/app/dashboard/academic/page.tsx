@@ -42,7 +42,7 @@ export default async function AcademicConfigurationPage() {
   return (
     <div className="space-y-8">
       <PageHeader
-        eyebrow="School-scoped setup"
+        eyebrow="School setup"
         title="Academic configuration"
         description="Manage the structures and versioned rules that later academic workflows will use. Changes are permission checked, concurrency protected, and audited."
         actions={

@@ -19,7 +19,7 @@ export default async function AnalyticsStudentPage({
       <div className="space-y-6">
         <PageHeader
           title="Student analytics unavailable"
-          description="This academic result is not available in the current authoritative run."
+          description="This student is not part of the latest calculated results."
         />
         <Alert title="Not found" variant="warning">
           The result may be stale, outside the selected school, or unavailable

@@ -30,11 +30,11 @@ export default async function AnalyticsClassPage({
       <div className="space-y-6">
         <PageHeader
           title="Class analytics unavailable"
-          description="This class is not part of the current authoritative calculation scope."
+          description="This class is not part of the latest calculated results."
         />
         <Alert title="Analytics unavailable" variant="warning">
-          The run may be stale, the class may belong to another school, or the
-          selected membership may no longer be authorized.
+          The results may be out of date, the class may belong to another
+          school, or your access may have changed.
         </Alert>
       </div>
     );
@@ -115,7 +115,7 @@ export default async function AnalyticsClassPage({
           <CardContent className="pt-5">
             <h2 className="font-bold">Class distribution</h2>
             <p className="text-muted-foreground mt-1 text-xs">
-              Grade distribution denominator:{" "}
+              Grade distribution out of{" "}
               {distributions.find(
                 (row) => row.distribution_type === "OVERALL_GRADE",
               )?.distribution_population ?? 0}{" "}

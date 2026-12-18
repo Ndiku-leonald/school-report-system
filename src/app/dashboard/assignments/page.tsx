@@ -310,7 +310,7 @@ export default async function AssignmentsPage({
         <EmptyState
           icon={UsersRound}
           title="No assignments match these filters"
-          description="Adjust the selected school scope or create the first role-eligible assignment."
+          description="Change the filters, or create the first teaching assignment."
         />
       )}
     </div>

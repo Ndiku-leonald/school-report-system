@@ -33,7 +33,7 @@ export default async function MarksReviewQueuePage({
       <PageHeader
         eyebrow="Selected school"
         title="Marks review queue"
-        description="Filter the latest revision for each mark-sheet scope and open an authorized workflow action."
+        description="Find the latest version of each mark sheet and approve it or return it to the teacher."
         actions={
           <Link
             className={buttonStyles({ variant: "secondary" })}
