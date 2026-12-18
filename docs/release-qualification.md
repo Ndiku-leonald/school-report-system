@@ -64,7 +64,7 @@ already created the record.
 
 | Item              | Expected           | Observed                                   |
 | ----------------- | ------------------ | ------------------------------------------ |
-| Migration count   | 42                 | 42 (41 applied in production, 42 pending)  |
+| Migration count   | 42                 | 42 (all applied in production)             |
 | Migration 39 blob | `757b6650…3339`    | `757b6650d0bea38b388480cda19c5d789fc23339` |
 | Migration 40 blob | `4be48719…f807558` | `4be48719d4d0ee0316dca80ff99bcce64f807558` |
 | Migration 41      | Owner-approved fix | `20261217000000_41_…execute_privilege.sql` |
@@ -107,7 +107,7 @@ code cannot satisfy these; each needs the owner's own action or approval.
   broader than the migrations), so a database rebuilt from migrations would
   reject the save. Owner approved on 2026-12-17; fixed by Migration 42, a
   column-level `UPDATE (name, address, phone, email)` grant, with
-  `supabase/tests/database/school_profile_privileges.test.sql`.
+  `supabase/tests/database/school_profile_privileges.test.sql`. Applied to production and verified.
 - Advisor warnings for 152 `authenticated`-executable SECURITY DEFINER
   functions are by design (RPC architecture with in-function authorization).
   INFO-level unindexed foreign keys (85) and unused indexes (82) are

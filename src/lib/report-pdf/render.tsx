@@ -2,9 +2,8 @@ import "server-only";
 
 import { reportSnapshotDataSchema } from "../report-snapshots/schemas";
 import { writeReportCardPdf } from "./document";
+import { hasActivePdfContent } from "./passive-check";
 import type { ReportPdfData } from "./types";
-
-const FORBIDDEN_PDF_ACTIONS = /\/(?:JavaScript|JS|Launch|OpenAction|URI)\b/i;
 
 export async function renderReportCardPdf(data: ReportPdfData) {
   const snapshot = reportSnapshotDataSchema.safeParse(
@@ -18,7 +17,7 @@ export async function renderReportCardPdf(data: ReportPdfData) {
     stream.on("data", (chunk: Buffer) => chunks.push(chunk));
     stream.on("end", () => {
       const buffer = Buffer.concat(chunks);
-      if (FORBIDDEN_PDF_ACTIONS.test(buffer.toString("latin1"))) {
+      if (hasActivePdfContent(buffer)) {
         reject(new Error("Generated PDF contains an active action or URI."));
         return;
       }
